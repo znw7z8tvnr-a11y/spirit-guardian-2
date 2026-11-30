@@ -8,6 +8,10 @@ var card_signatures: Array=[]
 var scroll: ScrollContainer
 var shown_round: Array=[]
 var refresh: Button
+var drag_finger:=-1
+var drag_origin:=Vector2.ZERO
+var dragging_rewards:=false
+var drag_fraction:=0.0
 var input_locked:=false
 const INPUT_GUARD_SECONDS=0.25
 func _ready() -> void:
@@ -23,6 +27,9 @@ func _ready() -> void:
   card_signatures.append([])
   button.pressed.connect(func():activate(i))
  var help:=Label.new();help.text="物品進入圖示背包，由你決定裝在哪一格；詞條立即生效。選擇期間戰鬥暫停。";help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(help)
+ visibility_changed.connect(func():
+  if not is_visible_in_tree():reset_drag(true)
+ )
  hide()
 func bind(rewards: Node) -> void:
  model=rewards;model.changed.connect(sync);sync()
@@ -48,10 +55,11 @@ func sync() -> void:
    if choices[i].text!=text:choices[i].text=text
    card_signatures[i]=signature
  shown_round=round
- if new_offer:scroll.scroll_vertical=0
+ if new_offer:
+  reset_drag(true);scroll.scroll_vertical=0
 
 func activate(index: int) -> bool:
- if not is_visible_in_tree() or input_locked or not is_instance_valid(model):return false
+ if not is_visible_in_tree() or input_locked or drag_finger>=0 or not is_instance_valid(model):return false
  if index< -1 or index>=model.offers.size():return false
  input_locked=true
  var accepted: bool=model.refresh_offer() if index== -1 else model.choose(index)
@@ -63,3 +71,34 @@ func activate(index: int) -> bool:
 func unlock_input() -> void:
  input_locked=false
  if is_instance_valid(model):sync()
+
+func reset_drag(cancel_press: bool=false) -> void:
+ drag_finger=-1;dragging_rewards=false;drag_fraction=0.0
+ if cancel_press:
+  for button in choices+[refresh]:
+   if is_instance_valid(button):button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+func _input(event: InputEvent) -> void:
+ if not is_visible_in_tree() or not is_instance_valid(scroll):return
+ if event is InputEventScreenTouch:
+  if event.canceled:
+   if event.index==drag_finger:reset_drag(true);get_viewport().set_input_as_handled()
+   return
+  if event.pressed:
+   if drag_finger<0 and scroll.get_global_rect().has_point(event.position):
+    drag_finger=event.index;drag_origin=event.position;dragging_rewards=false;drag_fraction=0.0
+  elif event.index==drag_finger:
+   if dragging_rewards:get_viewport().set_input_as_handled()
+   reset_drag()
+ elif event is InputEventScreenDrag and event.index==drag_finger:
+  if dragging_rewards or absf(event.position.y-drag_origin.y)>12.0:
+   if not dragging_rewards:
+    dragging_rewards=true
+    for button in choices+[refresh]:button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+   drag_fraction-=event.relative.y
+   var step:=int(drag_fraction);drag_fraction-=step
+   var before: int=scroll.scroll_vertical
+   scroll.scroll_vertical+=step
+   if scroll.scroll_vertical-before!=step:drag_fraction=0.0
+   get_viewport().set_input_as_handled()
+func _notification(what: int) -> void:
+ if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:reset_drag(true)

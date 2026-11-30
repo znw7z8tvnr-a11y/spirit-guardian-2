@@ -20,6 +20,31 @@ func run() -> void:
  view.scroll.scroll_vertical=120
  var reading_scroll: int=view.scroll.scroll_vertical
  check(reading_scroll>0,"short reward viewport has a real scrollable reading position")
+ var gesture_pending: int=rewards.pending;var gesture_rng: int=rewards.rng.state
+ view.scroll.scroll_vertical=0
+ var touch:=InputEventScreenTouch.new();touch.index=0;touch.pressed=true;touch.position=view.scroll.get_global_rect().get_center();view._input(touch)
+ check(view.drag_finger==0 and not view.activate(0),"held reward touch blocks a second input from choosing a card")
+ var drag:=InputEventScreenDrag.new();drag.index=1;drag.position=touch.position+Vector2(0,-50);drag.relative=Vector2(0,-50);view._input(drag)
+ check(view.scroll.scroll_vertical==0,"second finger cannot take over reward scrolling")
+ drag.index=0;drag.position=touch.position+Vector2(0,-5);drag.relative=Vector2(0,-5);view._input(drag)
+ check(not view.dragging_rewards and view.scroll.scroll_vertical==0,"reward touch deadzone preserves a deliberate tap")
+ drag.position=touch.position+Vector2(0,-50);drag.relative=Vector2(0,-45);view._input(drag)
+ check(view.dragging_rewards and view.scroll.scroll_vertical>0 and not view.activate(-1) and not view.activate(1),"reward drag scrolls without choosing or refreshing")
+ var fine_start: int=view.scroll.scroll_vertical;drag.relative=Vector2(0,-0.25)
+ for sample_index in range(4):view._input(drag)
+ check(view.scroll.scroll_vertical==fine_start+1,"reward drag preserves four quarter-pixel movements")
+ touch.pressed=false;view._input(touch)
+ check(view.drag_finger== -1 and not view.dragging_rewards,"reward release clears gesture ownership")
+ for notice in [Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT,Node.NOTIFICATION_APPLICATION_FOCUS_OUT,Node.NOTIFICATION_APPLICATION_PAUSED]:
+  touch.pressed=true;view._input(touch);drag.relative=Vector2(0,-20);view._input(drag)
+  var interrupted: int=view.scroll.scroll_vertical;view.notification(notice);view._input(drag)
+  check(view.drag_finger== -1 and not view.dragging_rewards and is_zero_approx(view.drag_fraction) and view.scroll.scroll_vertical==interrupted,"reward interruption cancels old gesture: "+str(notice))
+ touch.pressed=true;view._input(touch);touch.pressed=false;touch.canceled=true;view._input(touch);touch.canceled=false
+ check(view.drag_finger== -1 and not view.dragging_rewards,"cancelled touch clears reward gesture")
+ touch.pressed=true;view._input(touch);view.hide();view.sync()
+ check(view.drag_finger== -1 and not view.dragging_rewards and view.scroll.scroll_vertical==0,"closing and reopening rewards clears gesture and returns to top")
+ check(rewards.pending==gesture_pending and rewards.rng.state==gesture_rng and rewards.history.is_empty(),"all reward scrolling leaves choices, RNG and grants unchanged")
+ view.scroll.scroll_vertical=120;reading_scroll=view.scroll.scroll_vertical
  var initial_calls: int=view.description_calls
  var before_rng: int=rewards.rng.state
  var before_offers: Array=rewards.offers.duplicate(true)

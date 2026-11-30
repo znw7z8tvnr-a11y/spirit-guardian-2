@@ -24,6 +24,18 @@ async def main():
     for speed in [2,4,8]:await tap('Speed');assert (await state())['speed']==speed
     await wait('window.SG_LAB_STATE.wave===3&&window.SG_LAB_STATE.reward_pending===1&&window.SG_LAB_STATE.checkpoint_wave===3')
     before=await state()
+    canvas=await page.locator('#canvas').bounding_box();x,y,w,h=before['buttons']['Reward 1'];vw,vh=before['viewport']
+    start_x=canvas['x']+x/vw*canvas['width'];start_y=canvas['y']+y/vh*canvas['height']
+    # Release remains inside the same card: leaving its rectangle cannot explain cancellation.
+    travel=min(30,h/vh*canvas['height']*0.35);assert travel/canvas['height']*vh>12
+    cdp=await context.new_cdp_session(page)
+    await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':start_x,'y':start_y}]})
+    for step in range(1,7):
+     await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':start_x,'y':start_y-travel*step/6}]});await page.wait_for_timeout(40)
+    await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await page.wait_for_timeout(350);await cdp.detach()
+    dragged=await state()
+    assert all(dragged[k]==before[k] for k in ['reward_pending','reward_granted','reward_refreshes','reward_offers','item_count','combat_seconds'])
+    before=dragged
     rect=await page.locator('#canvas').bounding_box();vw,vh=before['viewport']
     for key in ['RewardRefresh','Reward 0']:
      x,y,w,h=before['buttons'][key]
@@ -42,7 +54,7 @@ async def main():
     await page.reload();await wait('window.SG_LAB_STATE?.resume_pending===true');await tap('CheckpointResume');final=await state()
     assert final['item_count']==2 and final['reward_granted']==1 and final['reward_pending']==0
     engine=[x for x in logs if 'SCRIPT ERROR' in x or x.startswith('ERROR:')];assert not errors and not engine,(errors,engine)
-    results[name]={'before':before,'refreshed':after,'restored':restored,'final':final,'pageerrors':errors,'engine_errors':engine,'passed':['real third-wave reward changes content with one refresh','three categories and starter relay guarantee retained','no item grant or combat advance during refresh','spent charge cannot roll again','new offers and spent budget survive near-immediate page reload','one earned gem remains single after a second reload','44 CSS pixel controls fit viewport'],'limit':'Seeded normal Chromium touch playthrough per orientation, not iPad Safari hardware or a rarity-upgrade guarantee.'}
+    results[name]={'before':before,'dragged':dragged,'refreshed':after,'restored':restored,'final':final,'pageerrors':errors,'engine_errors':engine,'passed':['drag ending inside a reward card does not choose or refresh; later tap still works','real third-wave reward changes content with one refresh','three categories and starter relay guarantee retained','no item grant or combat advance during refresh','spent charge cannot roll again','new offers and spent budget survive near-immediate page reload','one earned gem remains single after a second reload','44 CSS pixel controls fit viewport'],'limit':'Seeded normal Chromium touch playthrough per orientation, not iPad Safari hardware or a rarity-upgrade guarantee.'}
     print(name,'REWARD REROLL PASS',flush=True);await context.close()
   finally:await browser.close();server.shutdown()
  (REPORT/f'browser-{args.label}.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

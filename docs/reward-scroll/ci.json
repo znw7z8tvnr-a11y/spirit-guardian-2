@@ -1,0 +1,20 @@
+{
+  "id": 46378163420,
+  "jobs": [
+    {
+      "name": "plan",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "validate-build",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "name": "browser (test_reward_reroll_web.py)",
+      "status": "in_progress",
+      "result": null
+    }
+  ]
+}

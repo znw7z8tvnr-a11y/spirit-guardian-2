@@ -1,0 +1,14 @@
+{
+  "source": "a46fd8d7f52cb8281d8e1a8d5decd610df8a66a1",
+  "file": "SpiritGuardian-Godot-RewardScroll-2026-11-30.zip",
+  "bytes": 3841956,
+  "sha256": "a0f6e3a4aa00f1f264cea71366dec741404486f776be54961a5193fd7cf2b8e3",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "browser_game_source": "0ef7147cf44e83290fbb6e1f9fd4b60ad7978446",
+  "browser_source_note": "Final game difference is a comment only; supplementary native test was rerun."
+}

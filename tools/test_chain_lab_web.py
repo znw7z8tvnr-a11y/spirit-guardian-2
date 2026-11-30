@@ -38,6 +38,20 @@ async def main():
    initial=await state();assert initial['capacity']==10 and initial['slots']==[0]+[-1]*9 and initial['arrange_disabled']
    await tap('Kit');s=await state();assert s['kit'] and s['edit_open'] and len(s['edges'])==7
    await page.screenshot(path=str(REPORT/f'lab-editor-{name}.png'))
+   gesture_base=await state();rect=await page.locator('#canvas').bounding_box();vw,vh=gesture_base['viewport'];gx,gy,gw,gh=gesture_base['buttons']['Slot 2']
+   px=rect['x']+gx/vw*rect['width'];py=rect['y']+gy/vh*rect['height'];travel=min(18,min(gw/vw*rect['width'],gh/vh*rect['height'])*.24)
+   assert travel/rect['height']*vh>12
+   gesture_probe=[];cdp=await page.context.new_cdp_session(page)
+   for direction in [(0,-travel),(travel,0),(travel*.75,-travel*.75)]:
+    await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':px,'y':py}]})
+    for step in range(1,7):
+     await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':px+direction[0]*step/6,'y':py+direction[1]*step/6}]});await page.wait_for_timeout(40)
+    await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await page.wait_for_timeout(350)
+    held=await state();assert all(held[k]==gesture_base[k] for k in ['selected','slots','edges']),direction
+    gesture_probe.append({'direction':direction,'state':held})
+   await cdp.detach()
+   await swipe_slot('Slot 2',100)
+   restored_gesture=await state();assert abs(restored_gesture['buttons']['Slot 2'][1]-gesture_base['buttons']['Slot 2'][1])<=3
    before_pan=await state();focus_loss=await swipe_slot('Slot 2',-140,True);after_interrupt=await state()
    assert abs(after_interrupt['buttons']['Slot 2'][1]-focus_loss['buttons']['Slot 2'][1])<=2
    await swipe_slot('Slot 2',-30);panned=await state()
@@ -69,7 +83,7 @@ async def main():
    if args.editor_only:
     engine_errors=[m for m in logs if 'SCRIPT ERROR' in m['text'] or m['text'].startswith('ERROR:')]
     assert not errors and not engine_errors,(errors,engine_errors)
-    results[name]={'tree_pan':{'before':before_pan,'focus_loss':focus_loss,'after_interrupt':after_interrupt,'panned':panned,'restored':restored_pan},'passed':['touch drag preserves selected node and graph','overflowing landscape scrolls; roomy portrait may remain stationary','graph selection','illegal link rejection','unique inventory arrangement','icon bag candidate preview and apply','cancel preserves gear','reject duplicate and fork downgrade','close editor'],'pageerrors':errors,'engine_errors':engine_errors}
+    results[name]={'gesture_probe':gesture_probe,'tree_pan':{'before':before_pan,'focus_loss':focus_loss,'after_interrupt':after_interrupt,'panned':panned,'restored':restored_pan},'passed':['three drag directions inside a node never select it','touch drag preserves selected node and graph','overflowing landscape scrolls; roomy portrait may remain stationary','graph selection','illegal link rejection','unique inventory arrangement','icon bag candidate preview and apply','cancel preserves gear','reject duplicate and fork downgrade','close editor'],'pageerrors':errors,'engine_errors':engine_errors}
     print(name,'editor PASS',flush=True);await page.close();continue
    # Reapply the known lab fixture, not a recipe-based automatic unlock.
    await tap('Kit');await tap('Done')
@@ -88,7 +102,7 @@ async def main():
    assert all(v['kind']!='hit' or v['target']!=0 for v in final['trace'])
    engine_errors=[m for m in logs if 'SCRIPT ERROR' in m['text'] or m['text'].startswith('ERROR:')]
    assert not errors and not engine_errors,(errors,engine_errors)
-   results[name]={'viewport':size,'initial':initial,'tree_pan':{'before':before_pan,'focus_loss':focus_loss,'after_interrupt':after_interrupt,'panned':panned,'restored':restored_pan},'final':final,'pageerrors':errors,'engine_errors':engine_errors,'passed':['lab feature-scene export','arcane-only ten-slot start','unknown recipe gate','training kit inventory','icon bag preview, confirm and cancel','no duplicate equipment or lost forks','slot selection','reject skill-to-skill link','legal unique-item random arrangement','close editor and resume','tempo presets','pause/resume','actual chained impacts in battle','living-target jumps','visible empty continuations','no phantom hits on null target'],'limit':'Linux Chromium software WebGL touch emulation; no Safari or iPad performance claim'}
+   results[name]={'gesture_probe':gesture_probe,'viewport':size,'initial':initial,'tree_pan':{'before':before_pan,'focus_loss':focus_loss,'after_interrupt':after_interrupt,'panned':panned,'restored':restored_pan},'final':final,'pageerrors':errors,'engine_errors':engine_errors,'passed':['lab feature-scene export','arcane-only ten-slot start','unknown recipe gate','training kit inventory','icon bag preview, confirm and cancel','no duplicate equipment or lost forks','slot selection','reject skill-to-skill link','legal unique-item random arrangement','close editor and resume','tempo presets','pause/resume','actual chained impacts in battle','living-target jumps','visible empty continuations','no phantom hits on null target'],'limit':'Linux Chromium software WebGL touch emulation; no Safari or iPad performance claim'}
    print(name,'PASS',{'casts':final['casts'],'wave':final['wave']},flush=True)
    await page.close()
   await browser.close()

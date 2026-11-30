@@ -65,6 +65,20 @@ func run() -> void:
  check(scroll.scroll_vertical==0 and is_zero_approx(view.drag_fraction),"top boundary clears excess fractional tree movement")
  scroll.scroll_vertical=fine_start;drag.relative=Vector2(0,-0.25);view._input(drag)
  check(is_equal_approx(view.drag_fraction,0.25),"tree retains fractional movement within the current gesture")
+ touch.pressed=false;view._input(touch)
+ var hits_before_direction: Array=hit.duplicate()
+ for direction in [Vector2(40,0),Vector2(-40,0),Vector2(10,10)]:
+  touch.pressed=true;view._input(touch);var before_direction: int=scroll.scroll_vertical
+  drag.position=touch.position+direction;drag.relative=direction;view._input(drag)
+  view.nodes[9].pressed.emit()
+  check(view.dragging_tree and hit==hits_before_direction and (scroll.scroll_vertical==before_direction if is_zero_approx(direction.y) else true),"directional tree drag suppresses real button selection: "+str(direction))
+  touch.pressed=false;view._input(touch)
+ touch.pressed=true;view._input(touch);view.nodes[3].pressed.emit()
+ check(hit==hits_before_direction+[3],"normal tree button signal before touch release still selects exactly once")
+ hit.resize(hits_before_direction.size());touch.pressed=false;view._input(touch)
+ touch.pressed=true;view._input(touch);touch.pressed=false;touch.canceled=true;view._input(touch);touch.canceled=false
+ check(view.drag_finger== -1 and not view.dragging_tree and is_zero_approx(view.drag_fraction) and hit==hits_before_direction,"cancelled tree touch clears gesture without a selection")
+ touch.pressed=true;view._input(touch);drag.position=touch.position+Vector2(0,-50);drag.relative=Vector2(0,-0.25);view._input(drag)
  var stopped_scroll: int=scroll.scroll_vertical
  view.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
  check(view.drag_finger== -1 and not view.dragging_tree and scroll.scroll_vertical==stopped_scroll and is_zero_approx(view.drag_fraction),"focus loss cancels tree drag without changing scroll position")

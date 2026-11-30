@@ -12,7 +12,7 @@ var drag_origin:=Vector2.ZERO
 var dragging_tree:=false
 var drag_fraction:=0.0
 func rebuild(chain: Node, selection: int) -> void:
- reset_drag()
+ reset_drag(true)
  var visual:=visual_signature(chain)
  if is_instance_valid(model) and model==chain and cached_visual==visual and nodes.size()==10 and nodes.all(func(button):return is_instance_valid(button) and not button.is_queued_for_deletion() and button.get_parent()==self):
   selected=selection;refresh_selection_styles();queue_redraw();return
@@ -53,7 +53,7 @@ func rebuild(chain: Node, selection: int) -> void:
    if item.kind=="gem":art.modulate=preload("res://experiments/chain_lab/gem_rules.gd").tint(str(item.key))
   var caption:=Label.new();caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;caption.text="%02d · %s" % [i+1,"—" if item.is_empty() else "L%d" % int(item.level)]
   caption.add_theme_font_size_override("font_size",18);caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(0,66);caption.size=Vector2(92,24);b.add_child(caption)
-  b.pressed.connect(func():slot_selected.emit(i))
+  b.pressed.connect(func():select_slot(i))
  queue_redraw()
 func visual_signature(chain: Node) -> Array:
  var equipped: Array=[]
@@ -88,10 +88,16 @@ func _draw() -> void:
 
 func _ready() -> void:
  visibility_changed.connect(func():
-  if not is_visible_in_tree():reset_drag()
+  if not is_visible_in_tree():reset_drag(true)
  )
-func reset_drag() -> void:
+func select_slot(index: int) -> void:
+ if dragging_tree or not is_visible_in_tree() or not is_instance_valid(model) or index<0 or index>=nodes.size():return
+ slot_selected.emit(index)
+func reset_drag(cancel_press: bool=false) -> void:
  drag_finger=-1;dragging_tree=false;drag_fraction=0.0
+ if cancel_press:
+  for button in nodes:
+   if is_instance_valid(button):button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 func scroll_owner() -> ScrollContainer:
  var ancestor:=get_parent()
  while ancestor!=null:
@@ -112,6 +118,9 @@ func _input(event: InputEvent) -> void:
  var scroll:=scroll_owner()
  if scroll==null:return
  if event is InputEventScreenTouch:
+  if event.canceled:
+   if event.index==drag_finger:reset_drag(true);get_viewport().set_input_as_handled()
+   return
   if event.pressed:
    if drag_finger<0 and touch_area_contains(event.position,scroll):
     drag_finger=event.index;drag_origin=event.position;dragging_tree=false;drag_fraction=0.0
@@ -119,7 +128,7 @@ func _input(event: InputEvent) -> void:
    if dragging_tree:get_viewport().set_input_as_handled()
    reset_drag()
  elif event is InputEventScreenDrag and event.index==drag_finger:
-  if dragging_tree or absf(event.position.y-drag_origin.y)>12.0:
+  if dragging_tree or event.position.distance_squared_to(drag_origin)>12.0*12.0:
    if not dragging_tree:
     dragging_tree=true
     for button in nodes:button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
@@ -133,6 +142,4 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
  if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
-  reset_drag()
-  for button in nodes:
-   if is_instance_valid(button):button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+  reset_drag(true)

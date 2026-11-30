@@ -72,7 +72,7 @@ async def main():
     await page.screenshot(path=str(REPORT/f'clear-error-{args.label}-{orientation}.png'))
     await page.evaluate("Storage.prototype.removeItem=window.sgOriginalRemove;delete window.sgOriginalRemove")
     await tap('CheckpointResume')
-    assert not (await state())['resume_pending'] and (await state())['wave']==before_clear['wave']
+    assert not (await state())['resume_pending'] and (await state())['wave']==json.loads(json.loads(protected_save)['payload'])['game']['wave']
     await reload()
     assert (await state())['resume_pending'] and (await state())['checkpoint_error']==''
     await tap('CheckpointNew')

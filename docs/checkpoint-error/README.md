@@ -7,3 +7,5 @@ Godot 4.6.3 匯入、Lab 解析、checkpoint 57／touch 20 共 77 項相關檢�
 Web 測試以真實瀏覽器 localStorage.removeItem 拋出 SecurityError，核對可見錯誤、存檔內容、續玩成功、重載後清除舊錯誤、再兩步清除。此項測試拒絕第一次 removeItem，不代表已驗證多鍵刪除具原子性。
 
 本批不更新 R1 網址、原 HTML 或舊 ZIP。未重跑完整 20 波／全部技能；iPad Safari、Godot Web Editor 真機未測。部分美術與音色仍為暫用。
+
+Web 測試工具修正：故障注入使用 IIFE，避免 Playwright 將回傳函式當成待執行函式；續玩波數對照存檔 payload，不對照尚未載入存檔的初始場景波數。兩項都是測試程式修正，Godot 遊戲程式未變。

@@ -1,0 +1,12 @@
+{
+  "source": "40239b10d1ced3e343b8b5d40232d15655336d8b",
+  "file": "SpiritGuardian-Godot-CheckpointExpiry-2026-11-30.zip",
+  "bytes": 3844388,
+  "sha256": "03ddbd03174bd30659afaa470cc4831c7487ff781d604046a72209a7a5277e53",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

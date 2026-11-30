@@ -9,3 +9,5 @@ Web 測試以真實瀏覽器 localStorage.removeItem 拋出 SecurityError，核�
 本批不更新 R1 網址、原 HTML 或舊 ZIP。未重跑完整 20 波／全部技能；iPad Safari、Godot Web Editor 真機未測。部分美術與音色仍為暫用。
 
 Web 測試工具修正：故障注入使用 IIFE，避免 Playwright 將回傳函式當成待執行函式；續玩波數對照存檔 payload，不對照尚未載入存檔的初始場景波數。兩項都是測試程式修正，Godot 遊戲程式未變。
+
+最終驗收：Chromium 橫向／直向各 12 項通過，無頁面或引擎錯誤，包含拒絕刪檔提示、保留原存檔、續玩成功、重載清空錯誤、再次兩步清除。browser/ 為實際遊戲截圖與報告。完整 ZIP 已驗證 CRC、來源檔案，乾淨匯入及固定 60 FPS 啟動 600 幀通過。來源 472191d；GitHub CI 46386261268 交付時仍在執行，未列為通過。

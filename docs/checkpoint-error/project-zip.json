@@ -1,0 +1,12 @@
+{
+  "source": "472191d81d04247709deb942b8e869d43f247909",
+  "file": "SpiritGuardian-Godot-CheckpointError-2026-11-30.zip",
+  "bytes": 3844879,
+  "sha256": "55e4eb6cd030a053986d2f58d2c9a5e21d66e298df1861f9dc5dfa49230a579c",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

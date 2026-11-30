@@ -64,7 +64,7 @@ async def main():
     await tap('CheckpointNew')
     assert (await state())['resume_pending'] and await page.evaluate("localStorage.getItem('sg_chain_lab_run_v1')")==protected_save
     await page.screenshot(path=str(REPORT/f'focus-clear-{args.label}-{orientation}.png'))
-    await page.evaluate("window.sgOriginalRemove=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){if(k.startsWith('sg_chain_lab_run_v1'))throw new DOMException('blocked','SecurityError');return window.sgOriginalRemove.call(this,k);}")
+    await page.evaluate("(()=>{window.sgOriginalRemove=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){if(String(k).startsWith('sg_chain_lab_run_v1'))throw new DOMException('blocked','SecurityError');return window.sgOriginalRemove.call(this,k);};})()")
     await tap('CheckpointNew')
     failed_clear=await state()
     assert failed_clear['resume_pending'] and '無法清除' in failed_clear['checkpoint_error']

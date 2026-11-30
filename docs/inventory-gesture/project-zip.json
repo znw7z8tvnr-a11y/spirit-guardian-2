@@ -1,0 +1,12 @@
+{
+  "source": "2102e1a9be27fdf5a4bcff4ac63a783f1de67395",
+  "file": "SpiritGuardian-Godot-InventoryGesture-2026-11-30.zip",
+  "bytes": 3843775,
+  "sha256": "acd201557dff703b6d63df437ab919a0d49c84097b3b67b69e8f374c3ce8031a",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

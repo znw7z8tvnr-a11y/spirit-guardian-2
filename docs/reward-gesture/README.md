@@ -12,4 +12,4 @@ Web 回歸擴充為垂直、水平與斜向三種真實 CDP 觸控，放手仍�
 
 最終本機 Web 結果：橫直向各三種手勢、八項領獎／刷新／續玩回歸通過，沒有頁面或引擎錯誤（browser/），截圖為實際遊戲。完整專案 ZIP 預設 Lab，通過 CRC、來源逐檔比對、乾淨匯入及 600 幀啟動，檔名與 SHA256 見 project-zip.json。
 
-來源 d8e6d12a163bf4a3629b410a31770a420f5f7fd2；[本批 CI 46380573220](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46380573220) 交付時仍在執行，不列為通過。上一批 46379865197 已查證 completed/success，舊版本標記與 ZIP 未改動。
+來源 d8e6d12a163bf4a3629b410a31770a420f5f7fd2；[本批 CI 46380573220](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46380573220) 交付時仍在執行；2026-11-30 續批查證已 completed/success。上一批 46379865197 已查證 completed/success，舊版本標記與 ZIP 未改動。

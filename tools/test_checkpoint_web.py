@@ -71,6 +71,14 @@ async def main():
     assert await page.evaluate("localStorage.getItem('sg_chain_lab_run_v1')")==protected_save
     await page.screenshot(path=str(REPORT/f'clear-error-{args.label}-{orientation}.png'))
     await page.evaluate("Storage.prototype.removeItem=window.sgOriginalRemove;delete window.sgOriginalRemove")
+    await page.evaluate("(()=>{window.sgOriginalGet=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(String(k).startsWith('sg_chain_lab_run_v1'))throw new DOMException('blocked','SecurityError');return window.sgOriginalGet.call(this,k);};})()")
+    for _ in range(2):
+     await tap('CheckpointResume')
+     denied=await state()
+     assert denied['resume_pending'] and not denied['checkpoint_resume_disabled']
+     assert await page.evaluate("window.sgOriginalGet.call(localStorage,'sg_chain_lab_run_v1')")==protected_save
+    await page.screenshot(path=str(REPORT/f'read-retry-{args.label}-{orientation}.png'))
+    await page.evaluate("Storage.prototype.getItem=window.sgOriginalGet;delete window.sgOriginalGet")
     await tap('CheckpointResume')
     assert not (await state())['resume_pending'] and (await state())['wave']==json.loads(json.loads(protected_save)['payload'])['game']['wave']
     await reload()
@@ -87,7 +95,7 @@ async def main():
     await page.add_init_script("(()=>{const original=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(k.startsWith('sg_chain_lab_run_v1'))throw new DOMException('blocked','SecurityError');return original.call(this,k);}})()")
     await reload();blocked=await state();assert not blocked['resume_pending'] and '無法保留續玩' in blocked['checkpoint_status']
     engine=[v for v in logs if 'SCRIPT ERROR' in v or v.startswith('ERROR:')];assert not errors and not engine,(errors,engine)
-    results[orientation]={'passed':['real wave-three autosave and near-immediate reload','spent refresh and exact offers survive page reload','health and growth preserved','earned gem and arranged graph survive second reload','no repeated award','first and rapid second clear taps preserve saved progress; later explicit confirm clears it','blocked deletion shows inline error, preserves save, allows resume and deliberate retry','explicit cancel preserves save and next clear tap only rearms','real five-second confirmation expiry preserves saved bytes and requires rearming','focus interruption cancels mature confirmation; first returning touch preserves saved bytes','corrupt primary recovers validated browser backup','quota and blocked storage fail visibly without claiming saved'],'saved':saved,'restored':restored,'second':second,'pageerrors':errors,'engine_errors':engine,'limits':'Chromium WebGL local storage; not iPad Safari hardware or sudden OS termination. Saves safe intermissions, not active combat.'}
+    results[orientation]={'passed':['real wave-three autosave and near-immediate reload','spent refresh and exact offers survive page reload','health and growth preserved','earned gem and arranged graph survive second reload','no repeated award','first and rapid second clear taps preserve saved progress; later explicit confirm clears it','temporary read denial permits repeated retry and resumes after access returns','blocked deletion shows inline error, preserves save, allows resume and deliberate retry','explicit cancel preserves save and next clear tap only rearms','real five-second confirmation expiry preserves saved bytes and requires rearming','focus interruption cancels mature confirmation; first returning touch preserves saved bytes','corrupt primary recovers validated browser backup','quota and blocked storage fail visibly without claiming saved'],'saved':saved,'restored':restored,'second':second,'pageerrors':errors,'engine_errors':engine,'limits':'Chromium WebGL local storage; not iPad Safari hardware or sudden OS termination. Saves safe intermissions, not active combat.'}
     print(orientation,'CHECKPOINT PASS',flush=True);await context.close()
   finally:await browser.close();server.shutdown()
  (REPORT/f'browser-{args.label}.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

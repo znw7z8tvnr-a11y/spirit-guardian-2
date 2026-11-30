@@ -3,6 +3,12 @@ const Store=preload("res://experiments/chain_lab/checkpoint_store.gd")
 class RefuseClear extends Store:
  func clear() -> bool:return false
 
+class RefuseRead extends Store:
+ var blocked:=true
+ func load_checkpoint() -> Dictionary:
+  if blocked:return {"ok":false,"reason":"storage_unavailable","exists":false}
+  return super.load_checkpoint()
+
 var checks: Array=[]
 var failures: Array=[]
 var storage:=Store.new()
@@ -53,7 +59,16 @@ func run() -> void:
  var before_clear_prompt:=FileAccess.get_file_as_string(Store.PATH)
  game.buttons.CheckpointNew.pressed.emit();game.buttons.CheckpointNew.pressed.emit()
  check(game.resume_pending and game.checkpoint_view.fresh_armed and FileAccess.get_file_as_string(Store.PATH)==before_clear_prompt,"first clear tap and rapid second tap preserve checkpoint and pending resume")
+ var original_read_store=game.checkpoint_store;var read_store:=RefuseRead.new();game.checkpoint_store=read_store
+ game.buttons.CheckpointResume.pressed.emit()
+ check(game.resume_pending and game.checkpoint_view.visible and not game.checkpoint_view.resume.disabled,"temporary read denial leaves a retry action in the visible prompt")
+ check(game.checkpoint_view.resume.text=="重試讀取進度" and game.checkpoint_view.heading.text=="暫時無法讀取進度" and not game.checkpoint_view.fresh_armed,"read denial differs from corruption and cancels pending clear confirmation")
+ game.buttons.CheckpointResume.pressed.emit()
+ check(game.resume_pending and not game.checkpoint_view.resume.disabled and FileAccess.get_file_as_string(Store.PATH)==before_clear_prompt,"repeated read denial keeps retry enabled and preserves saved bytes")
+ read_store.blocked=false
  game.buttons.CheckpointResume.pressed.emit();await frames()
+ check(not game.resume_pending and game.wave==3,"retry after read access returns restores the actual saved wave")
+ game.checkpoint_store=original_read_store
  check(not game.checkpoint_view.fresh_armed,"continuing cancels the armed clear operation")
  var before_focus_checks:=FileAccess.get_file_as_string(Store.PATH)
  var focus_prompt=load("res://experiments/chain_lab/checkpoint_view.gd").new();root.add_child(focus_prompt);focus_prompt.show_record({"ok":false})

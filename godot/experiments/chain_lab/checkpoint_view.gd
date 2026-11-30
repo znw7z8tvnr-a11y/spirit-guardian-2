@@ -28,13 +28,18 @@ func _ready() -> void:
  hide();set_process(false)
 func show_record(record: Dictionary) -> void:
  reset_confirmation();error_message.text=""
- resume.disabled=not record.ok
+ var unavailable: bool=record.get("reason","")=="storage_unavailable"
+ resume.disabled=not record.ok and not unavailable
+ resume.text="重試讀取進度" if unavailable else "繼續波間進度"
  if record.ok:
   var data: Dictionary=record.data;var wave:=int(data.game.wave)
   heading.text="找到備份波間進度" if record.get("source","")=="backup" else "找到波間進度"
   var phase: String="領完末波獎勵後結算" if wave==20 else "下一波：%d／20" % (wave+1)
   detail.text="已完成第 %d 波｜%s\n尚有 %d 次獎勵選擇｜持有物品 %d 件\n核心 %d／%d｜城牆 %d／%d\n本局成長、配置、冷卻與獎勵會一起讀回。\n\n戰鬥中中斷會回到最近波間，不會原地恢復半途戰鬥。\n這份進度只在此瀏覽器／裝置保存。" % [wave,phase,int(data.rewards.pending),data.chain.items.size(),data.tower.hp,data.tower.max_hp,data.tower.wall_hp,data.tower.wall_max]
   if record.get("source","")=="backup":detail.text+="\n\n原進度無法讀取；繼續時使用較早備份。"
+ elif unavailable:
+  heading.text="暫時無法讀取進度"
+  detail.text="瀏覽器暫時禁止讀取本機進度，尚未判定資料損壞。\n請選擇重試讀取進度；不必先清除存檔。"
  else:
   heading.text="波間進度無法讀取"
   detail.text="進度格式不支援、資料損壞或驗證未通過。原檔會先保留，選擇重新開局才會清除。共振紀錄書不受影響。"

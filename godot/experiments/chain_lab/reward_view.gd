@@ -31,6 +31,7 @@ func description(item: Dictionary) -> String:
  if item.kind=="gem":return "%s・%d 級\n%s" % [preload("res://experiments/chain_lab/gem_rules.gd").title(str(item.key)),int(item.level),preload("res://experiments/chain_lab/gem_rules.gd").description(str(item.key),int(item.level))]
  return "再啟靈思｜本局之後每次獎勵多一次刷新" if item.key=="refresh" else "靈能增幅｜本局法術攻擊加成增加 10%"
 func sync() -> void:
+ # Guard/unlock syncs are not new offers; preserve the reading position.
  var round: Array=[model.granted_count,model.pending,model.refreshes]
  var new_offer: bool=not visible or shown_round!=round
  visible=model.pending>0

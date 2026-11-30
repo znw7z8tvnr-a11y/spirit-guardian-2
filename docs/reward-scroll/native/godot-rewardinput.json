@@ -19,6 +19,7 @@
     "a deliberate refresh starts the changed offer at the top",
     "refresh then immediate choice leaves new offer and remaining charges unchanged",
     "rejected refresh does not leave controls stuck",
+    "rejected empty-budget refresh preserves the reading position",
     "invalid card index is rejected without locking input",
     "reward remains selectable after rejected input",
     "guard releases even if the last choice hides the panel"

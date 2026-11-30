@@ -59,7 +59,10 @@ func run() -> void:
  check(not view.activate(0) and not view.activate(-1) and rewards.refreshes==budget and rewards.granted_count==granted and rewards.offers==offers,"refresh then immediate choice leaves new offer and remaining charges unchanged")
  await create_timer(0.30,true,false,true).timeout
  rewards.refreshes=0;rewards.changed.emit()
+ view.scroll.scroll_vertical=80
+ var rejected_scroll: int=view.scroll.scroll_vertical
  check(not view.activate(-1) and not view.input_locked,"rejected refresh does not leave controls stuck")
+ check(rejected_scroll>0 and view.scroll.scroll_vertical==rejected_scroll,"rejected empty-budget refresh preserves the reading position")
  check(not view.activate(99) and not view.input_locked,"invalid card index is rejected without locking input")
  while rewards.pending>1:rewards.choose(0)
  check(view.activate(0),"reward remains selectable after rejected input")

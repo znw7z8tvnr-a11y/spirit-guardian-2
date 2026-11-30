@@ -1,0 +1,12 @@
+{
+  "source": "d8e6d12a163bf4a3629b410a31770a420f5f7fd2",
+  "file": "SpiritGuardian-Godot-RewardGesture-2026-11-30.zip",
+  "bytes": 3843417,
+  "sha256": "76c64dc20079f81aa44ffa649cee78cceb673664bba70ad6b85f207dc3803bea",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

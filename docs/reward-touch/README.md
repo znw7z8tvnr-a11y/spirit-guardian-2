@@ -14,4 +14,4 @@ Web 回歸加入真實觸控拖曳，放手仍在原卡片內，要求獎勵、�
 
 最終本機 Web 回歸通過：Chromium 橫直向各八項，含同卡片內拖曳不誤領、快速事件連發保護、正常刷新、選獎、刷新次數保存及兩次重載不重複發獎。無頁面或引擎錯誤；截圖為實際遊戲（browser/）。CDP 訊息有序發送，ACK 總耗時保存在報告，不能當作兩次遊戲輸入的時間間隔。
 
-完整專案 ZIP 預設 Lab，通過 CRC、來源逐檔對照、乾淨匯入及 600 幀啟動，檔名、大小與 SHA256 見 project-zip.json。來源 87e4419bf5f9da83200e9ec93d9d7f20c7592b9c；[CI 46379865197](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46379865197) 交付時仍在執行，不列為通過。
+完整專案 ZIP 預設 Lab，通過 CRC、來源逐檔對照、乾淨匯入及 600 幀啟動，檔名、大小與 SHA256 見 project-zip.json。來源 87e4419bf5f9da83200e9ec93d9d7f20c7592b9c；[CI 46379865197](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46379865197) 交付時仍在執行；2026-11-30 續批查證已 completed/success。

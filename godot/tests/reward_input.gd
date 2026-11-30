@@ -23,7 +23,7 @@ func run() -> void:
  var gesture_pending: int=rewards.pending;var gesture_rng: int=rewards.rng.state
  view.scroll.scroll_vertical=0
  var touch:=InputEventScreenTouch.new();touch.index=0;touch.pressed=true;touch.position=view.scroll.get_global_rect().get_center();view._input(touch)
- check(view.drag_finger==0 and not view.activate(0),"held reward touch blocks a second input from choosing a card")
+ check(view.drag_finger==0 and not view.dragging_rewards,"tracking a stationary reward finger is not a drag")
  var drag:=InputEventScreenDrag.new();drag.index=1;drag.position=touch.position+Vector2(0,-50);drag.relative=Vector2(0,-50);view._input(drag)
  check(view.scroll.scroll_vertical==0,"second finger cannot take over reward scrolling")
  drag.index=0;drag.position=touch.position+Vector2(0,-5);drag.relative=Vector2(0,-5);view._input(drag)
@@ -68,7 +68,10 @@ func run() -> void:
  rewards.offers=before_offers.duplicate(true);rewards.changed.emit()
  view.scroll.scroll_vertical=120
  var pending: int=rewards.pending
- check(view.activate(0) and rewards.pending==pending-1,"first visible reward choice consumes exactly one pending reward")
+ touch.pressed=true;touch.position=view.choices[0].get_global_rect().get_center();view._input(touch)
+ view.choices[0].pressed.emit()
+ check(rewards.pending==pending-1,"normal button signal before touch release claims exactly one reward")
+ touch.pressed=false;view._input(touch)
  check(view.scroll.scroll_vertical==0,"claiming one reward resets the next offer to the top")
  var history: Array=rewards.history.duplicate(true);var state: int=rewards.rng.state
  check(view.input_locked and view.choices.all(func(b):return b.disabled) and view.refresh.disabled,"new offer is visible with controls briefly disabled")

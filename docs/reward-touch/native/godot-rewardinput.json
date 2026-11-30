@@ -2,7 +2,7 @@
   "checks": [
     "hidden reward panel rejects stale input",
     "short reward viewport has a real scrollable reading position",
-    "held reward touch blocks a second input from choosing a card",
+    "tracking a stationary reward finger is not a drag",
     "second finger cannot take over reward scrolling",
     "reward touch deadzone preserves a deliberate tap",
     "reward drag scrolls without choosing or refreshing",
@@ -21,7 +21,7 @@
     "restoring an offer restores its exact description",
     "equal copied offers reuse cached text rather than dictionary identity",
     "reordered reward cards refresh their displayed positions",
-    "first visible reward choice consumes exactly one pending reward",
+    "normal button signal before touch release claims exactly one reward",
     "claiming one reward resets the next offer to the top",
     "new offer is visible with controls briefly disabled",
     "rapid choice and refresh cannot consume another offer or RNG",

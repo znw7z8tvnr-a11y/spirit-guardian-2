@@ -37,12 +37,21 @@ async def main():
     assert all(dragged[k]==before[k] for k in ['reward_pending','reward_granted','reward_refreshes','reward_offers','item_count','combat_seconds'])
     before=dragged
     rect=await page.locator('#canvas').bounding_box();vw,vh=before['viewport']
+    # Send ordered CDP messages before waiting for their acknowledgements.
+    # Two individually awaited tap RPCs can exceed the real 250ms guard.
+    burst=await context.new_cdp_session(page);acknowledgements=[]
+    pair_started=asyncio.get_running_loop().time()
     for key in ['RewardRefresh','Reward 0']:
      x,y,w,h=before['buttons'][key]
-     await page.touchscreen.tap(rect['x']+x/vw*rect['width'],rect['y']+y/vh*rect['height'])
+     point={'x':rect['x']+x/vw*rect['width'],'y':rect['y']+y/vh*rect['height']}
+     for kind,points in [('touchStart',[point]),('touchEnd',[])]:
+      acknowledgements.append(asyncio.create_task(burst.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':points})))
+      await asyncio.sleep(0)
+    await asyncio.gather(*acknowledgements);await burst.detach()
+    pair_elapsed=asyncio.get_running_loop().time()-pair_started
     await page.wait_for_timeout(350);after=await state()
     assert signature(before['reward_offers'])!=signature(after['reward_offers']) and after['reward_refreshes']==before['reward_refreshes']-1
-    assert sorted(x['kind'] for x in after['reward_offers'])==['affix','gem','skill'] and next(x for x in after['reward_offers'] if x['kind']=='gem')['key']=='relay'
+    assert sorted(x['kind'] for x in after['reward_offers'])==['affix','gem','skill'] and next(x for x in after['reward_offers'] if x['kind']=='gem')['key']=='relay', {'burst_ack_seconds':pair_elapsed,'pending':after['reward_pending'],'granted':after['reward_granted'],'offers':after['reward_offers']}
     assert after['item_count']==before['item_count']==1 and after['reward_pending']==1 and after['reward_granted']==0 and after['combat_seconds']==before['combat_seconds']
     await tap('RewardRefresh');spent=await state();assert spent['reward_offers']==after['reward_offers'] and spent['reward_refreshes']==0
     await page.screenshot(path=str(REPORT/f'refreshed-{args.label}-{name}.png'))
@@ -54,7 +63,7 @@ async def main():
     await page.reload();await wait('window.SG_LAB_STATE?.resume_pending===true');await tap('CheckpointResume');final=await state()
     assert final['item_count']==2 and final['reward_granted']==1 and final['reward_pending']==0
     engine=[x for x in logs if 'SCRIPT ERROR' in x or x.startswith('ERROR:')];assert not errors and not engine,(errors,engine)
-    results[name]={'before':before,'dragged':dragged,'refreshed':after,'restored':restored,'final':final,'pageerrors':errors,'engine_errors':engine,'passed':['drag ending inside a reward card does not choose or refresh; later tap still works','real third-wave reward changes content with one refresh','three categories and starter relay guarantee retained','no item grant or combat advance during refresh','spent charge cannot roll again','new offers and spent budget survive near-immediate page reload','one earned gem remains single after a second reload','44 CSS pixel controls fit viewport'],'limit':'Seeded normal Chromium touch playthrough per orientation, not iPad Safari hardware or a rarity-upgrade guarantee.'}
+    results[name]={'before':before,'dragged':dragged,'burst_ack_seconds':pair_elapsed,'refreshed':after,'restored':restored,'final':final,'pageerrors':errors,'engine_errors':engine,'passed':['drag ending inside a reward card does not choose or refresh; later tap still works','real third-wave reward changes content with one refresh','three categories and starter relay guarantee retained','no item grant or combat advance during refresh','spent charge cannot roll again','new offers and spent budget survive near-immediate page reload','one earned gem remains single after a second reload','44 CSS pixel controls fit viewport'],'limit':'Seeded normal Chromium touch playthrough per orientation, not iPad Safari hardware or a rarity-upgrade guarantee.'}
     print(name,'REWARD REROLL PASS',flush=True);await context.close()
   finally:await browser.close();server.shutdown()
  (REPORT/f'browser-{args.label}.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

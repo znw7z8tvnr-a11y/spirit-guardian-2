@@ -59,7 +59,7 @@ func sync() -> void:
   reset_drag(true);scroll.scroll_vertical=0
 
 func activate(index: int) -> bool:
- if not is_visible_in_tree() or input_locked or drag_finger>=0 or not is_instance_valid(model):return false
+ if not is_visible_in_tree() or input_locked or dragging_rewards or not is_instance_valid(model):return false
  if index< -1 or index>=model.offers.size():return false
  input_locked=true
  var accepted: bool=model.refresh_offer() if index== -1 else model.choose(index)

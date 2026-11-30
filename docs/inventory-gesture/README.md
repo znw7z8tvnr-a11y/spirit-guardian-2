@@ -12,4 +12,4 @@ Web 增加兩方向畫面各三種卡片內觸控手勢，核對候選、確認�
 
 本機 Web 橫直向各三種手勢、十二項背包回歸通過，無頁面／引擎錯誤（browser/）。包含真實卡片內觸控、短橫向捲動、失焦後重新拖曳、固定操作列、分頁及候選取消、裝配與返回施法。截圖為實際遊戲。完整專案 ZIP 預設 Lab，通過 CRC、來源逐檔比對、乾淨匯入與 600 幀啟動；檔名與雜湊見 project-zip.json。
 
-來源 2102e1a9be27fdf5a4bcff4ac63a783f1de67395；[本批 CI 46381774456](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46381774456) 交付時仍在執行，不列為通過。上一批 46380573220 已查證 completed/success，舊標記與 ZIP 未改動。
+來源 2102e1a9be27fdf5a4bcff4ac63a783f1de67395；[本批 CI 46381774456](https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46381774456) 交付時仍在執行；2026-11-30 續批查證已 completed/success。上一批 46380573220 已查證 completed/success，舊標記與 ZIP 未改動。

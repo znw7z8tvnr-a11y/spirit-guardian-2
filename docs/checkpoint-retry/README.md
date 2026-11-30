@@ -7,3 +7,5 @@ Godot 4.6.3 匯入、Lab 解析、checkpoint 61／touch 20 共 81 項相關檢�
 Web 測試在真實第 3 波存檔提示中，讓 localStorage.getItem 拋出 SecurityError，連續點擊重試兩次；透過原方法核對存檔未改。恢復 getItem 後以相同按鈕續玩，核對波數。這是故障注入測試，並非 Safari 私密模式或系統權限實測。
 
 獨立分支 godot/reward-scroll-2026-11-30；不更新 R1 網址、原 HTML 或舊 ZIP。不重跑完整 20 波／全部技能。iPad Safari 與 Godot Web Editor 真機未測；部分美術、音色仍為暫用。
+
+最終驗收：Chromium 橫向／直向各 13 項通過，無頁面或引擎錯誤。連續拒絕讀取兩次後仍可重試，原存檔內容未變，解除限制後成功讀回存檔波數。browser/ 為實際遊戲截圖與測試紀錄。ZIP CRC、來源檔案比對、乾淨匯入及固定 60 FPS 啟動 600 幀通過。來源 c94e34b；本批 CI 46387045023 交付時仍在執行，不列為通過。上一批 46386261268 已確認成功。

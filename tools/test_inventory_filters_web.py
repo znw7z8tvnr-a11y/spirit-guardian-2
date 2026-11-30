@@ -25,6 +25,20 @@ async def main():
     await tap('InventoryApply');assert (await state())['slots']==fresh['slots'] and (await state())['item_count']==1
     await page.screenshot(path=str(REPORT/f'empty-{args.label}-{name}.png'))
     await tap('InventoryClose');await tap('Done');await tap('SpellKit');await tap('Inventory');training=await state();assert training['item_count']==32 and training['inventory_filter']=='all'
+    # Three gestures start and end inside a physical item card, not outside it.
+    probe=await state();rect=await page.locator('#canvas').bounding_box();vw,vh=probe['viewport'];ix,iy,iw,ih=probe['buttons']['Item 2']
+    gx=rect['x']+ix/vw*rect['width'];gy=rect['y']+iy/vh*rect['height'];travel=min(24,ih/vh*rect['height']*.25)
+    assert travel/rect['height']*vh>12
+    gesture_probe=[];gesture_cdp=await context.new_cdp_session(page)
+    for direction in [(0,-travel),(travel,0),(travel*.75,-travel*.75)]:
+     await gesture_cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':gx,'y':gy}]})
+     for step in range(1,7):
+      await gesture_cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':gx+direction[0]*step/6,'y':gy+direction[1]*step/6}]});await page.wait_for_timeout(40)
+     await gesture_cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await page.wait_for_timeout(350)
+     held=await state()
+     assert all(held[k]==probe[k] for k in ['candidate','inventory_apply_disabled','slots','edges','item_count']),direction
+     gesture_probe.append({'direction':direction,'state':held})
+    await gesture_cdp.detach()
     scroll_probe=None
     if name=='landscape':
      await page.set_viewport_size({'width':1180,'height':600});await page.wait_for_timeout(650)
@@ -73,7 +87,7 @@ async def main():
     await tap('InventoryFilter available');returned=await state();assert 0 in returned['inventory_filtered_ids'] and replacement not in returned['inventory_filtered_ids']
     await tap('InventoryClose');await tap('Done');await wait('window.SG_LAB_STATE.casts>0');battle=await state();assert battle['slots'][0]==replacement and battle['item_count']==32
     engine=[v for v in logs if 'SCRIPT ERROR' in v or v.startswith('ERROR:')];assert not errors and not engine,(errors,engine)
-    results[name]={'scroll_probe':scroll_probe,'fresh':fresh,'empty':empty,'skills':skills,'last_skill_page':last,'paged_away':paged_away,'cancelled':closed,'reopened_cancelled':reopened_cancelled,'gem_filter':gems,'available':available,'equipped':equipped,'returned':returned,'battle':battle,'pageerrors':errors,'engine_errors':engine,'passed':['normal start reveals only owned arcane','empty results and hidden preview cannot equip','physical skill IDs paginate correctly','paging away cancels hidden selection and blocks stale confirmation','closing clears preview and reopening selects actual equipment','switching type cancels hidden preview without changing graph','compatible filter excludes occupied items','real touch confirm equips one owned copy and keeps edges','returned item becomes available after reopen','confirmed graph resumes real casting','44 CSS pixel targets fit viewport'],'limit':'Explicit, visibly labelled training inventory used for large-backpack coverage; no gameplay-state injection, iPad Safari hardware, or final-art claim.'}
+    results[name]={'gesture_probe':gesture_probe,'scroll_probe':scroll_probe,'fresh':fresh,'empty':empty,'skills':skills,'last_skill_page':last,'paged_away':paged_away,'cancelled':closed,'reopened_cancelled':reopened_cancelled,'gem_filter':gems,'available':available,'equipped':equipped,'returned':returned,'battle':battle,'pageerrors':errors,'engine_errors':engine,'passed':['vertical, horizontal and diagonal card drags preserve preview and gear','normal start reveals only owned arcane','empty results and hidden preview cannot equip','physical skill IDs paginate correctly','paging away cancels hidden selection and blocks stale confirmation','closing clears preview and reopening selects actual equipment','switching type cancels hidden preview without changing graph','compatible filter excludes occupied items','real touch confirm equips one owned copy and keeps edges','returned item becomes available after reopen','confirmed graph resumes real casting','44 CSS pixel targets fit viewport'],'limit':'Explicit, visibly labelled training inventory used for large-backpack coverage; no gameplay-state injection, iPad Safari hardware, or final-art claim.'}
     print(name,'INVENTORY FILTERS PASS',flush=True);await context.close()
   finally:await browser.close();server.shutdown()
  (REPORT/f'browser-{args.label}.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

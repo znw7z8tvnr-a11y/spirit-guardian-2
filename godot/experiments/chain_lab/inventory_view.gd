@@ -95,7 +95,7 @@ func open(chain: Node, index: int, boost: float) -> void:
     art.set_meta("appearance",appearance)
  candidate=int(model.slots[slot]);set_filter("all",false);show()
 func select_item(id: int) -> void:
- if id not in visible_item_ids():return
+ if dragging_items or id not in visible_item_ids():return
  candidate=id
  var item: Dictionary={} if id<0 else model.items[id]
  var reason: String=model.equipment_error(slot,id)
@@ -123,7 +123,7 @@ func set_filter(mode: String,focus_candidate: bool=true) -> bool:
    if str(key).begins_with("Item "):cards[key].modulate=Color.WHITE
  return true
 func confirm_candidate() -> void:
- if not visible or not is_instance_valid(model) or candidate not in visible_item_ids():return
+ if dragging_items or not visible or not is_instance_valid(model) or candidate not in visible_item_ids():return
  if int(model.slots[slot])==candidate or not model.equipment_error(slot,candidate).is_empty():set_filter(filter_mode);return
  apply_requested.emit(candidate)
 func visible_item_ids() -> Array:
@@ -151,6 +151,9 @@ func show_page(index: int) -> void:
 func _input(event: InputEvent) -> void:
  if not is_visible_in_tree():return
  if event is InputEventScreenTouch:
+  if event.canceled:
+   if event.index==drag_finger:reset_drag(true);get_viewport().set_input_as_handled()
+   return
   if event.pressed:
    if drag_finger<0 and item_scroll.get_global_rect().has_point(event.position):
     drag_finger=event.index;drag_origin=event.position;dragging_items=false;drag_fraction=0.0
@@ -158,7 +161,7 @@ func _input(event: InputEvent) -> void:
    if dragging_items:get_viewport().set_input_as_handled()
    reset_drag()
  elif event is InputEventScreenDrag and event.index==drag_finger:
-  if dragging_items or absf(event.position.y-drag_origin.y)>12.0:
+  if dragging_items or event.position.distance_squared_to(drag_origin)>12.0*12.0:
    if not dragging_items:
     dragging_items=true
     for key in cards:
@@ -171,11 +174,12 @@ func _input(event: InputEvent) -> void:
    if item_scroll.scroll_vertical-before!=step:drag_fraction=0.0
    get_viewport().set_input_as_handled()
 
-func reset_drag() -> void:
+func reset_drag(cancel_press: bool=false) -> void:
  drag_finger=-1;dragging_items=false;drag_fraction=0.0
+ if cancel_press:
+  for key in cards:
+   if str(key).begins_with("Item ") and is_instance_valid(cards[key]):cards[key].notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 func _notification(what: int) -> void:
  if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
-  reset_drag()
-  for key in cards:
-   if str(key).begins_with("Item ") and is_instance_valid(cards[key]):cards[key].notification(Control.NOTIFICATION_SCROLL_BEGIN)
+  reset_drag(true)

@@ -77,6 +77,24 @@ func run() -> void:
  game.inventory.item_scroll.scroll_vertical=fine_start
  drag.relative=Vector2(0,-0.25);game.inventory._input(drag)
  check(is_equal_approx(game.inventory.drag_fraction,0.25),"subpixel movement remains available for the next event")
+ # A real valid candidate must remain protected, not merely a disabled confirm.
+ touch.pressed=false;game.inventory._input(touch);game.inventory.select_item(2)
+ check(not game.inventory.apply.disabled and game.inventory.candidate==2,"directional gesture fixture starts with an equip-compatible owned item")
+ var protected_slots: Array=game.chain.slots.duplicate();var requests: Array=[]
+ var observe_apply:=func(id: int):requests.append(id)
+ game.inventory.apply_requested.connect(observe_apply)
+ for direction in [Vector2(40,0),Vector2(-40,0),Vector2(10,10)]:
+  touch.pressed=true;game.inventory._input(touch)
+  var before_direction: int=game.inventory.item_scroll.scroll_vertical
+  drag.position=touch.position+direction;drag.relative=direction;game.inventory._input(drag)
+  game.inventory.confirm_candidate();game.inventory.select_item(0)
+  check(game.inventory.dragging_items and game.inventory.candidate==2 and requests.is_empty() and game.chain.slots==protected_slots and (game.inventory.item_scroll.scroll_vertical==before_direction if is_zero_approx(direction.y) else true),"directional inventory drag blocks preview and confirmation without changing gear: "+str(direction))
+  touch.pressed=false;game.inventory._input(touch)
+ game.inventory.apply_requested.disconnect(observe_apply)
+ touch.pressed=true;game.inventory._input(touch);touch.pressed=false;touch.canceled=true;game.inventory._input(touch);touch.canceled=false
+ check(game.inventory.drag_finger== -1 and not game.inventory.dragging_items and is_zero_approx(game.inventory.drag_fraction) and game.inventory.candidate==2,"cancelled inventory touch clears gesture while preserving preview")
+ game.inventory.select_item(0)
+ touch.pressed=true;game.inventory._input(touch);drag.position=touch.position+Vector2(0,-50);drag.relative=Vector2(0,-0.25);game.inventory._input(drag)
  var stopped_scroll: int=game.inventory.item_scroll.scroll_vertical;var preview_before: int=game.inventory.candidate;var slots_before_focus: Array=game.chain.slots.duplicate()
  game.inventory.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
  check(game.inventory.drag_finger== -1 and not game.inventory.dragging_items and game.inventory.candidate==preview_before and game.chain.slots==slots_before_focus and game.inventory.item_scroll.scroll_vertical==stopped_scroll and is_zero_approx(game.inventory.drag_fraction),"focus loss cancels inventory gesture while preserving preview, equipment and scroll")

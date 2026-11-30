@@ -12,16 +12,21 @@ func check(ok: bool,message: String) -> void:
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
  var rewards=load("res://experiments/chain_lab/rewards.gd").new();root.add_child(rewards);rewards.rng.seed=12032
- var view=CountingRewardView.new();root.add_child(view);view.bind(rewards)
+ var view=CountingRewardView.new();root.add_child(view);view.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT);view.size=Vector2(1000,300);view.bind(rewards)
  check(not view.activate(0),"hidden reward panel rejects stale input")
  rewards.complete_wave(15,true)
  if rewards.pending<2:rewards.pending=2
+ await process_frame;await process_frame;await process_frame
+ view.scroll.scroll_vertical=120
+ var reading_scroll: int=view.scroll.scroll_vertical
+ check(reading_scroll>0,"short reward viewport has a real scrollable reading position")
  var initial_calls: int=view.description_calls
  var before_rng: int=rewards.rng.state
  var before_offers: Array=rewards.offers.duplicate(true)
  var initial_texts: Array=view.choices.map(func(b):return b.text)
  for repeat_index in range(25):rewards.changed.emit()
  check(initial_calls==3 and view.description_calls==initial_calls and view.choices.map(func(b):return b.text)==initial_texts,"25 unchanged reward signals reuse three card descriptions without rewriting content")
+ check(view.scroll.scroll_vertical==reading_scroll,"unchanged model notifications preserve the reward reading position")
  check(rewards.rng.state==before_rng and rewards.offers==before_offers,"presentation refresh does not consume RNG or change offers")
  # Mutate the existing offer dictionary: cached references must not hide a change.
  var skill_index: int=rewards.offers.find_custom(func(item):return item.kind=="skill")
@@ -36,14 +41,20 @@ func run() -> void:
  var first: Dictionary=rewards.offers[0];rewards.offers[0]=rewards.offers[1];rewards.offers[1]=first;rewards.changed.emit()
  check(view.description_calls==before_copy+2 and view.choices[0].text==initial_texts[1] and view.choices[1].text==initial_texts[0],"reordered reward cards refresh their displayed positions")
  rewards.offers=before_offers.duplicate(true);rewards.changed.emit()
+ view.scroll.scroll_vertical=120
  var pending: int=rewards.pending
  check(view.activate(0) and rewards.pending==pending-1,"first visible reward choice consumes exactly one pending reward")
+ check(view.scroll.scroll_vertical==0,"claiming one reward resets the next offer to the top")
  var history: Array=rewards.history.duplicate(true);var state: int=rewards.rng.state
  check(view.input_locked and view.choices.all(func(b):return b.disabled) and view.refresh.disabled,"new offer is visible with controls briefly disabled")
  check(not view.activate(1) and not view.activate(-1) and rewards.history==history and rewards.rng.state==state,"rapid choice and refresh cannot consume another offer or RNG")
+ view.scroll.scroll_vertical=80
+ var locked_scroll: int=view.scroll.scroll_vertical
  await create_timer(0.30,true,false,true).timeout
+ check(view.scroll.scroll_vertical==locked_scroll and locked_scroll>0,"input guard unlock preserves a position read during the lock")
  check(not view.input_locked and view.choices.all(func(b):return not b.disabled),"controls recover after the real-time input guard")
  check(view.activate(-1),"a deliberate later refresh remains available")
+ check(view.scroll.scroll_vertical==0,"a deliberate refresh starts the changed offer at the top")
  var budget: int=rewards.refreshes;var granted: int=rewards.granted_count;var offers: Array=rewards.offers.duplicate(true)
  check(not view.activate(0) and not view.activate(-1) and rewards.refreshes==budget and rewards.granted_count==granted and rewards.offers==offers,"refresh then immediate choice leaves new offer and remaining charges unchanged")
  await create_timer(0.30,true,false,true).timeout

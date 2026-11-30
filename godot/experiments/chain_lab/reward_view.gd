@@ -5,13 +5,15 @@ var summary: Label
 var choices: Array=[]
 # One immutable value signature per visible card; never retain mutable offers.
 var card_signatures: Array=[]
+var scroll: ScrollContainer
+var shown_round: Array=[]
 var refresh: Button
 var input_locked:=false
 const INPUT_GUARD_SECONDS=0.25
 func _ready() -> void:
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);offset_left=16;offset_right=-16;offset_top=16;offset_bottom=-16
  var style:=StyleBoxFlat.new();style.bg_color=Color("182137");style.set_content_margin_all(24);add_theme_stylebox_override("panel",style)
- var scroll:=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;add_child(scroll)
+ scroll=ScrollContainer.new();scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;add_child(scroll)
  var box:=VBoxContainer.new();box.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(box)
  var title:=Label.new();title.text="靈境贈禮｜選擇一項本局獎勵";box.add_child(title)
  summary=Label.new();summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;box.add_child(summary)
@@ -29,6 +31,8 @@ func description(item: Dictionary) -> String:
  if item.kind=="gem":return "%s・%d 級\n%s" % [preload("res://experiments/chain_lab/gem_rules.gd").title(str(item.key)),int(item.level),preload("res://experiments/chain_lab/gem_rules.gd").description(str(item.key),int(item.level))]
  return "再啟靈思｜本局之後每次獎勵多一次刷新" if item.key=="refresh" else "靈能增幅｜本局法術攻擊加成增加 10%"
 func sync() -> void:
+ var round: Array=[model.granted_count,model.pending,model.refreshes]
+ var new_offer: bool=not visible or shown_round!=round
  visible=model.pending>0
  if not visible:return
  summary.text="尚有 %d 次選擇｜刷新詞條 %d 層｜法術詞條加成 +%d%%\n每次固定包含技能、寶石與詞條各一項；刷新不消耗已取得物品；整組至少一項內容不同，換順序不算，不保證升級。" % [model.pending,model.extra_refresh,model.attack_stacks*10]
@@ -38,9 +42,12 @@ func sync() -> void:
   var item: Dictionary=model.offers[i]
   var signature: Array=[str(item.kind),str(item.key),int(item.level)]
   if card_signatures[i]!=signature:
+   new_offer=true
    var text:=description(item)
    if choices[i].text!=text:choices[i].text=text
    card_signatures[i]=signature
+ shown_round=round
+ if new_offer:scroll.scroll_vertical=0
 
 func activate(index: int) -> bool:
  if not is_visible_in_tree() or input_locked or not is_instance_valid(model):return false

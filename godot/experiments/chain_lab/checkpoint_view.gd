@@ -5,6 +5,7 @@ var heading: Label
 var detail: Label
 var resume: Button
 var fresh: Button
+var cancel_clear: Button
 var fresh_armed:=false
 var confirm_after:=0
 var confirm_until:=0
@@ -18,6 +19,7 @@ func _ready() -> void:
  detail=Label.new();detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.size_flags_vertical=Control.SIZE_EXPAND_FILL;box.add_child(detail)
  resume=Button.new();resume.text="繼續波間進度";resume.custom_minimum_size.y=72;box.add_child(resume);resume.pressed.connect(request_resume)
  fresh=Button.new();fresh.text="重新開局・清除波間進度";fresh.custom_minimum_size.y=72;box.add_child(fresh);fresh.pressed.connect(request_new_run)
+ cancel_clear=Button.new();cancel_clear.text="取消清除";cancel_clear.custom_minimum_size.y=72;box.add_child(cancel_clear);cancel_clear.disabled=true;cancel_clear.pressed.connect(reset_confirmation)
  visibility_changed.connect(func():
   if not visible:reset_confirmation()
  )
@@ -38,6 +40,7 @@ func show_record(record: Dictionary) -> void:
 
 func reset_confirmation() -> void:
  fresh_armed=false;confirm_after=0;confirm_until=0;set_process(false)
+ cancel_clear.disabled=true
  fresh.text="重新開局・清除波間進度"
 func request_resume() -> void:
  if not is_visible_in_tree() or resume.disabled:return
@@ -48,6 +51,7 @@ func request_new_run() -> void:
  if fresh_armed and now>=confirm_until:reset_confirmation()
  if not fresh_armed:
   fresh_armed=true;confirm_after=now+CONFIRM_DELAY_MS;confirm_until=now+CONFIRM_WINDOW_MS;set_process(true)
+  cancel_clear.disabled=false
   fresh.text="確認清除波間進度・重新開局（%d 秒內）" % int(CONFIRM_WINDOW_MS/1000)
   return
  if now<confirm_after:return
@@ -61,4 +65,5 @@ func _notification(what: int) -> void:
   if not is_instance_valid(fresh):return
   reset_confirmation()
   fresh.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+  cancel_clear.notification(Control.NOTIFICATION_SCROLL_BEGIN)
   if is_instance_valid(resume):resume.notification(Control.NOTIFICATION_SCROLL_BEGIN)

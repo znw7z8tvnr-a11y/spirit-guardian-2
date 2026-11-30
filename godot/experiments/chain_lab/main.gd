@@ -222,7 +222,7 @@ func create_ui() -> void:
  for i in range(3):buttons["Reward %d" % i]=reward_panel.choices[i]
  buttons.RewardRefresh=reward_panel.refresh
  result_view=preload("res://experiments/chain_lab/run_result_view.gd").new();root_ui.add_child(result_view);result_view.restart_requested.connect(restart_run);buttons.ResultRestart=result_view.restart
- checkpoint_view=preload("res://experiments/chain_lab/checkpoint_view.gd").new();root_ui.add_child(checkpoint_view);checkpoint_view.resume_requested.connect(resume_checkpoint);checkpoint_view.new_run_requested.connect(restart_run);buttons.CheckpointResume=checkpoint_view.resume;buttons.CheckpointNew=checkpoint_view.fresh
+ checkpoint_view=preload("res://experiments/chain_lab/checkpoint_view.gd").new();root_ui.add_child(checkpoint_view);checkpoint_view.resume_requested.connect(resume_checkpoint);checkpoint_view.new_run_requested.connect(restart_run);buttons.CheckpointResume=checkpoint_view.resume;buttons.CheckpointNew=checkpoint_view.fresh;buttons.CheckpointCancel=checkpoint_view.cancel_clear
 func resize_ui() -> void:
  var portrait:=get_viewport_rect().size.y>get_viewport_rect().size.x
  # Graph keeps spatial relationships in both orientations; outer panel scrolls.

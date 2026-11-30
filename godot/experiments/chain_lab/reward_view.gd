@@ -90,7 +90,7 @@ func _input(event: InputEvent) -> void:
    if dragging_rewards:get_viewport().set_input_as_handled()
    reset_drag()
  elif event is InputEventScreenDrag and event.index==drag_finger:
-  if dragging_rewards or absf(event.position.y-drag_origin.y)>12.0:
+  if dragging_rewards or event.position.distance_squared_to(drag_origin)>12.0*12.0:
    if not dragging_rewards:
     dragging_rewards=true
     for button in choices+[refresh]:button.notification(Control.NOTIFICATION_SCROLL_BEGIN)

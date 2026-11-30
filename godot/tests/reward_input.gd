@@ -35,6 +35,12 @@ func run() -> void:
  check(view.scroll.scroll_vertical==fine_start+1,"reward drag preserves four quarter-pixel movements")
  touch.pressed=false;view._input(touch)
  check(view.drag_finger== -1 and not view.dragging_rewards,"reward release clears gesture ownership")
+ for direction in [Vector2(50,0),Vector2(-50,0),Vector2(10,10)]:
+  touch.pressed=true;view._input(touch)
+  var before_direction: int=view.scroll.scroll_vertical
+  drag.position=touch.position+direction;drag.relative=direction;view._input(drag)
+  check(view.dragging_rewards and not view.activate(0) and not view.activate(-1) and (view.scroll.scroll_vertical==before_direction if is_zero_approx(direction.y) else true),"horizontal or diagonal gesture cancels selection without horizontal scrolling: "+str(direction))
+  touch.pressed=false;view._input(touch)
  for notice in [Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT,Node.NOTIFICATION_APPLICATION_FOCUS_OUT,Node.NOTIFICATION_APPLICATION_PAUSED]:
   touch.pressed=true;view._input(touch);drag.relative=Vector2(0,-20);view._input(drag)
   var interrupted: int=view.scroll.scroll_vertical;view.notification(notice);view._input(drag)

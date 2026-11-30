@@ -65,6 +65,16 @@ func run() -> void:
  focus_prompt.request_new_run();focus_prompt.confirm_after=Time.get_ticks_msec()-1;focus_prompt.request_new_run()
  check(clear_requests.size()==1 and not focus_prompt.fresh_armed,"deliberate two-step clear still emits once after interrupted attempts")
  check(FileAccess.get_file_as_string(Store.PATH)==before_focus_checks,"isolated focus-confirmation checks preserve real checkpoint bytes")
+ focus_prompt.request_new_run();focus_prompt.confirm_until=Time.get_ticks_msec()-1;focus_prompt._process(0)
+ check(not focus_prompt.fresh_armed and not focus_prompt.is_processing() and focus_prompt.confirm_until==0 and focus_prompt.fresh.text=="重新開局・清除波間進度","expired confirmation resets its real label and disables idle processing")
+ check(clear_requests.size()==1 and FileAccess.get_file_as_string(Store.PATH)==before_focus_checks,"expiry alone never emits deletion or changes checkpoint bytes")
+ focus_prompt.request_new_run();focus_prompt.confirm_after=Time.get_ticks_msec()-1;focus_prompt.confirm_until=Time.get_ticks_msec()-1
+ focus_prompt.request_new_run()
+ check(focus_prompt.fresh_armed and focus_prompt.confirm_after>Time.get_ticks_msec() and focus_prompt.confirm_until>Time.get_ticks_msec() and clear_requests.size()==1,"late tap rearms instead of deleting even before a process tick")
+ focus_prompt.request_new_run()
+ check(clear_requests.size()==1 and focus_prompt.fresh_armed,"rapid second tap after expiry still respects the original guard")
+ focus_prompt.confirm_after=Time.get_ticks_msec()-1;focus_prompt.request_new_run()
+ check(clear_requests.size()==2 and not focus_prompt.fresh_armed and not focus_prompt.is_processing(),"deliberate confirmation within the new window still clears once")
  focus_prompt.queue_free()
 
  check(not game.resume_pending and game.wave==3 and game.rewards.pending==1 and game.rewards.refreshes==0,"real continue button restores saved intermission and award queue")

@@ -7,7 +7,9 @@ var resume: Button
 var fresh: Button
 var fresh_armed:=false
 var confirm_after:=0
+var confirm_until:=0
 const CONFIRM_DELAY_MS=350
+const CONFIRM_WINDOW_MS=5000
 func _ready() -> void:
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);offset_left=24;offset_right=-24;offset_top=24;offset_bottom=-24
  var bg:=StyleBoxFlat.new();bg.bg_color=Color("101a2c");bg.set_content_margin_all(24);add_theme_stylebox_override("panel",bg)
@@ -19,7 +21,7 @@ func _ready() -> void:
  visibility_changed.connect(func():
   if not visible:reset_confirmation()
  )
- hide()
+ hide();set_process(false)
 func show_record(record: Dictionary) -> void:
  reset_confirmation()
  resume.disabled=not record.ok
@@ -35,19 +37,24 @@ func show_record(record: Dictionary) -> void:
  show()
 
 func reset_confirmation() -> void:
- fresh_armed=false;confirm_after=0
+ fresh_armed=false;confirm_after=0;confirm_until=0;set_process(false)
  fresh.text="重新開局・清除波間進度"
 func request_resume() -> void:
  if not is_visible_in_tree() or resume.disabled:return
  reset_confirmation();resume_requested.emit()
 func request_new_run() -> void:
  if not is_visible_in_tree():return
+ var now:=Time.get_ticks_msec()
+ if fresh_armed and now>=confirm_until:reset_confirmation()
  if not fresh_armed:
-  fresh_armed=true;confirm_after=Time.get_ticks_msec()+CONFIRM_DELAY_MS
-  fresh.text="確認清除波間進度・重新開局"
+  fresh_armed=true;confirm_after=now+CONFIRM_DELAY_MS;confirm_until=now+CONFIRM_WINDOW_MS;set_process(true)
+  fresh.text="確認清除波間進度・重新開局（%d 秒內）" % int(CONFIRM_WINDOW_MS/1000)
   return
- if Time.get_ticks_msec()<confirm_after:return
+ if now<confirm_after:return
  reset_confirmation();new_run_requested.emit()
+
+func _process(_delta: float) -> void:
+ if fresh_armed and Time.get_ticks_msec()>=confirm_until:reset_confirmation()
 
 func _notification(what: int) -> void:
  if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:

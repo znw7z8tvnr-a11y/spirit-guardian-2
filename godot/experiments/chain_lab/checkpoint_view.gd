@@ -3,6 +3,7 @@ signal resume_requested
 signal new_run_requested
 var heading: Label
 var detail: Label
+var error_message: Label
 var resume: Button
 var fresh: Button
 var cancel_clear: Button
@@ -17,6 +18,7 @@ func _ready() -> void:
  var box:=VBoxContainer.new();box.add_theme_constant_override("separation",18);add_child(box)
  heading=Label.new();heading.add_theme_font_size_override("font_size",34);box.add_child(heading)
  detail=Label.new();detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.size_flags_vertical=Control.SIZE_EXPAND_FILL;box.add_child(detail)
+ error_message=Label.new();error_message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;error_message.add_theme_color_override("font_color",Color("ffb5a6"));box.add_child(error_message)
  resume=Button.new();resume.text="繼續波間進度";resume.custom_minimum_size.y=72;box.add_child(resume);resume.pressed.connect(request_resume)
  fresh=Button.new();fresh.text="重新開局・清除波間進度";fresh.custom_minimum_size.y=72;box.add_child(fresh);fresh.pressed.connect(request_new_run)
  cancel_clear=Button.new();cancel_clear.text="取消清除";cancel_clear.custom_minimum_size.y=72;box.add_child(cancel_clear);cancel_clear.disabled=true;cancel_clear.pressed.connect(reset_confirmation)
@@ -25,7 +27,7 @@ func _ready() -> void:
  )
  hide();set_process(false)
 func show_record(record: Dictionary) -> void:
- reset_confirmation()
+ reset_confirmation();error_message.text=""
  resume.disabled=not record.ok
  if record.ok:
   var data: Dictionary=record.data;var wave:=int(data.game.wave)
@@ -37,6 +39,10 @@ func show_record(record: Dictionary) -> void:
   heading.text="波間進度無法讀取"
   detail.text="進度格式不支援、資料損壞或驗證未通過。原檔會先保留，選擇重新開局才會清除。共振紀錄書不受影響。"
  show()
+
+func show_clear_error() -> void:
+ reset_confirmation()
+ error_message.text="無法清除續玩進度。請重試，或選擇繼續波間進度。"
 
 func reset_confirmation() -> void:
  fresh_armed=false;confirm_after=0;confirm_until=0;set_process(false)

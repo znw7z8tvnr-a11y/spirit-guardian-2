@@ -1,5 +1,8 @@
 extends SceneTree
 const Store=preload("res://experiments/chain_lab/checkpoint_store.gd")
+class RefuseClear extends Store:
+ func clear() -> bool:return false
+
 var checks: Array=[]
 var failures: Array=[]
 var storage:=Store.new()
@@ -123,6 +126,15 @@ func run() -> void:
  check(FileAccess.file_exists(Store.PATH) and game.checkpoint_view.fresh_armed,"corrupt or unsupported progress is retained after first clear tap")
  game.checkpoint_view.hide();game.buttons.CheckpointNew.pressed.emit()
  check(not game.checkpoint_view.fresh_armed and FileAccess.file_exists(Store.PATH),"hidden checkpoint prompt rejects stale clear input and resets confirmation")
+ var original_store=game.checkpoint_store;game.checkpoint_store=RefuseClear.new()
+ var before_failed_clear:=FileAccess.get_file_as_string(Store.PATH)
+ game.checkpoint_view.show_record(unsupported);game.buttons.CheckpointNew.pressed.emit();game.checkpoint_view.confirm_after=Time.get_ticks_msec()-1;game.buttons.CheckpointNew.pressed.emit()
+ check(game.resume_pending and game.persist_run and game.checkpoint_view.visible and current_scene==game,"failed deletion keeps the current resume prompt and persistence enabled")
+ check(game.checkpoint_view.error_message.text.contains("無法清除") and not game.checkpoint_view.fresh_armed,"failed deletion shows inline error and resets confirmation")
+ check(FileAccess.get_file_as_string(Store.PATH)==before_failed_clear,"refused deletion preserves checkpoint bytes")
+ game.buttons.CheckpointNew.pressed.emit()
+ check(game.checkpoint_view.fresh_armed and current_scene==game,"retry after deletion failure requires another deliberate confirmation")
+ game.checkpoint_store=original_store
  game.checkpoint_view.show_record(unsupported);game.buttons.CheckpointNew.pressed.emit()
  game.checkpoint_view.confirm_after=Time.get_ticks_msec()-1
  game.buttons.CheckpointNew.pressed.emit();await frames(3);game=current_scene;game.set_process(false);game.set_physics_process(false)

@@ -1,0 +1,12 @@
+{
+  "source": "ef450b07aca16cc4f1c784b1cacee252a2b301f6",
+  "file": "SpiritGuardian-Godot-CheckpointMissing-2026-12-02.zip",
+  "bytes": 3845779,
+  "sha256": "e564c091400355b02015a7ca4f047a0f6cc6c9c16bacef551eda02bfa1c309c7",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

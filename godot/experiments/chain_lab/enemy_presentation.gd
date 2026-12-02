@@ -20,8 +20,10 @@ static func threats(actors: Array) -> Array:
  rows.sort_custom(func(a,b):return a.left<b.left if not is_equal_approx(a.left,b.left) else a.id<b.id)
  return rows
 static func summary(actors: Array) -> String:
+ return summary_threats(threats(actors))
+static func summary_threats(urgent: Array) -> String:
  var groups: Dictionary={};var order: Array=[]
- for row in threats(actors):
+ for row in urgent:
   if not groups.has(row.key):groups[row.key]={"count":0,"left":row.left};order.append(row.key)
   groups[row.key].count+=1
  if "靈彈" in order:order.erase("靈彈");order.push_front("靈彈")
@@ -46,8 +48,10 @@ func _ready() -> void:
   var l:=Label.new();l.mouse_filter=Control.MOUSE_FILTER_IGNORE;l.add_theme_font_size_override("font_size",24);l.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;l.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
   var bg:=StyleBoxFlat.new();bg.bg_color=Color(0.035,0.055,0.1,0.92);bg.set_content_margin_all(5);l.add_theme_stylebox_override("normal",bg);add_child(l);labels.append(l);l.hide()
 func update_actors(actors: Array,safe: Rect2) -> void:
+ update_threats(actors,safe,threats(actors))
+func update_threats(actors: Array,safe: Rect2,urgent: Array) -> void:
  refreshes+=1;trials=0;scanned=actors.size();placed=[]
- var candidates:=candidates_for(actors,threats(actors))
+ var candidates:=candidates_for(actors,urgent)
  hidden_count=candidates.size()
  if safe.size.x<BOX.x or safe.size.y<BOX.y:
   hide_unused(0);queue_redraw();return

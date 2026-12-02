@@ -488,12 +488,14 @@ func refresh_status() -> void:
  refresh_wave_gate()
  refresh_boss_status()
  if not is_instance_valid(status):return
- enemy_warning_label.text=EnemyPresentation.summary(enemies.get_children())
+ var actors: Array=enemies.get_children()
+ var urgent:=EnemyPresentation.threats(actors)
+ enemy_warning_label.text=EnemyPresentation.summary_threats(urgent)
  enemy_presentation.visible=not (over or resume_pending or edit_open or growth_open or rewards.pending>0)
  if enemy_presentation.visible:
   var top_edge: float=top_box.get_global_rect().end.y+12
   var bottom_edge: float=bottom_box.get_global_rect().position.y-12
-  enemy_presentation.update_actors(enemies.get_children(),Rect2(Vector2(12,top_edge),Vector2(get_viewport_rect().size.x-24,maxf(0,bottom_edge-top_edge))))
+  enemy_presentation.update_threats(actors,Rect2(Vector2(12,top_edge),Vector2(get_viewport_rect().size.x-24,maxf(0,bottom_edge-top_edge))),urgent)
  status.text="第 %d／20 波　擊殺 %d　水晶 %d／100　共振 %d　跳躍 %d　落空 %d" % [wave,kills,tower.hp,chain.resonances,chain.jumps,chain.misses]
  health.max_value=tower.max_hp;health.value=tower.hp
  wall_health.max_value=tower.wall_max;wall_health.value=tower.wall_hp

@@ -20,6 +20,8 @@ func run() -> void:
  check("靈彈 ×8" in text and "另 8 項蓄力" in text,"HUD accounts for both simultaneous attacks and support without losing fourth category")
  check(View.seconds(0.001)=="0.1" and View.seconds(0.71)=="0.8","active warning never formats as zero seconds")
  var urgent:=View.threats(actors)
+ check(View.summary_threats(urgent)==text,"shared threat snapshot preserves exact simultaneous-attack HUD summary")
+ check(View.summary_threats([])==View.summary([]),"empty shared snapshot clears the HUD without stale warnings")
  var candidates: Array=View.candidates_for(actors,urgent)
  check(candidates.map(func(row):return row.id)==legacy_candidates(actors,urgent).map(func(row):return row.id),"indexed candidates preserve legacy warning and idle actor order")
  check(candidates.filter(func(row):return row.id==actors[2].entity_id).size()==1,"simultaneous warnings still use the first urgent entry for one physical enemy")
@@ -33,6 +35,10 @@ func run() -> void:
  var overlay: Control=game.enemy_presentation
  for box in [Rect2(0,0,1280,720),Rect2(0,0,820,1180),Rect2(40,270,1200,260)]:
   overlay.update_actors(actors,box)
+  var original_placements: Array=overlay.placed.duplicate(true)
+  var original_texts: Array=overlay.labels.map(func(l):return l.text)
+  overlay.update_threats(actors,box,urgent)
+  check(overlay.placed==original_placements and overlay.labels.map(func(l):return l.text)==original_texts,"shared snapshot preserves exact label rectangles, identity, anchors and text for "+str(box))
   check(overlay.labels.size()==6 and overlay.placed.size()<=6 and (overlay.placed.size()>0 if box.position==Vector2.ZERO else true),"bounded visible label pool for viewport "+str(box))
   for i in overlay.placed.size():check(overlay.labels[i].get_rect()==overlay.placed[i].rect,"real Control rectangle matches collision placement")
   check(overlay.placed.filter(func(p):return p.key=="靈彈").size()<=2,"same attack shows at most two representative labels")

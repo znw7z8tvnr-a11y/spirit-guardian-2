@@ -1,0 +1,12 @@
+{
+  "source": "4e0d9b42ab60e711e4ff7bb29a4a0ca3fb9f14ea",
+  "file": "SpiritGuardian-Godot-CheckpointScrollCancel-2026-12-02.zip",
+  "bytes": 3846416,
+  "sha256": "05a3d1d47f2505196003decf0fa6bd85fed2f61611cefe76a2d35ff4db2135ff",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

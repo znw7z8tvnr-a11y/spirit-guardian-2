@@ -1,0 +1,12 @@
+{
+  "source": "a64c7b78c160d1b94739687402dfaf2f963e783f",
+  "file": "SpiritGuardian-Godot-CheckpointRotation-2026-12-02.zip",
+  "bytes": 3846517,
+  "sha256": "65d8a3ebcc181a9c0f69439ef55513ca49fe1f197fc939aa854e7afbaf387f7b",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

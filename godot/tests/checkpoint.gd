@@ -59,6 +59,12 @@ func run() -> void:
  var before_clear_prompt:=FileAccess.get_file_as_string(Store.PATH)
  game.buttons.CheckpointNew.pressed.emit();game.buttons.CheckpointNew.pressed.emit()
  check(game.resume_pending and game.checkpoint_view.fresh_armed and FileAccess.get_file_as_string(Store.PATH)==before_clear_prompt,"first clear tap and rapid second tap preserve checkpoint and pending resume")
+ game.over=true
+ game.buttons.CheckpointResume.pressed.emit()
+ check(game.resume_pending and game.checkpoint_view.visible and game.wave==0 and not game.restoring_checkpoint,"actual apply precondition rejects resume without leaving restoring state")
+ check(game.checkpoint_view.error_message.text.contains("無法套用") and not game.checkpoint_view.fresh_armed and not game.checkpoint_view.resume.disabled,"apply refusal is visible and preserves retry while cancelling armed deletion")
+ check(FileAccess.get_file_as_string(Store.PATH)==before_clear_prompt and game.persist_run,"apply refusal does not delete or overwrite saved progress")
+ game.over=false
  check(storage.clear(),"external deletion removes both native checkpoint generations")
  game.buttons.CheckpointResume.pressed.emit()
  check(game.resume_pending and game.checkpoint_view.heading.text=="進度已不存在" and not game.checkpoint_view.resume.disabled,"missing checkpoint stays in prompt with an explicit retry action")

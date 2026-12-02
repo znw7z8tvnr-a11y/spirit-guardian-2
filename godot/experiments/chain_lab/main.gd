@@ -296,7 +296,10 @@ func resume_checkpoint() -> void:
  restoring_checkpoint=true
  var ok:=checkpoint_store.apply(self,record.data)
  restoring_checkpoint=false
- if not ok:checkpoint_label.text="續玩進度未通過讀回檢查";return
+ if not ok:
+  checkpoint_label.text="續玩進度未通過讀回檢查"
+  checkpoint_view.show_resume_error()
+  return
  checkpoint_record=record;checkpoint_wave=wave;checkpoint_store.last_digest=record.digest;resume_pending=false;checkpoint_view.hide()
  checkpoint_label.text="已讀回第 %d 波波間進度" % wave
  refresh_editor();refresh_growth();refresh_status();queue_checkpoint()

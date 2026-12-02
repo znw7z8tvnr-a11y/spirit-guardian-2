@@ -53,6 +53,10 @@ func show_updated_record(record: Dictionary) -> void:
  show_record(record)
  error_message.text="存檔內容已更新。請確認上方進度，再按一次繼續。"
 
+func show_resume_error() -> void:
+ reset_confirmation()
+ error_message.text="目前無法套用續玩進度。存檔尚未清除，請重試或重新開啟頁面。"
+
 func show_clear_error() -> void:
  reset_confirmation()
  error_message.text="無法清除續玩進度。請重試，或選擇繼續波間進度。"

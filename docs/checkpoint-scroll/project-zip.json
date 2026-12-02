@@ -1,0 +1,12 @@
+{
+  "source": "2353101adc96854151b1489975f789788dccf497",
+  "file": "SpiritGuardian-Godot-CheckpointScroll-2026-12-02.zip",
+  "bytes": 3846390,
+  "sha256": "520c922158ac45dabf121a1c3374123ca20ec66bf7e66aa9bdce2c1fc666a5f8",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed"
+}

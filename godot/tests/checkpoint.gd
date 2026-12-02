@@ -126,6 +126,12 @@ func run() -> void:
  focus_prompt.request_new_run()
  check(focus_prompt.fresh_armed and clear_requests.size()==2,"first clear tap after cancel only rearms")
  focus_prompt.reset_confirmation()
+ focus_prompt.request_new_run();focus_prompt.confirm_after=Time.get_ticks_msec()-1
+ focus_prompt.size+=Vector2(0,8);await frames()
+ check(not focus_prompt.fresh_armed and focus_prompt.cancel_clear.disabled and not focus_prompt.is_processing(),"actual panel resize cancels mature clear confirmation")
+ focus_prompt.request_new_run()
+ check(focus_prompt.fresh_armed and clear_requests.size()==2,"first clear action after resizing only rearms")
+ check(FileAccess.get_file_as_string(Store.PATH)==before_focus_checks,"resize and rearming preserve saved checkpoint bytes")
  focus_prompt.queue_free()
  var small:=SubViewport.new();small.size=Vector2i(1280,720);root.add_child(small)
  var compact=load("res://experiments/chain_lab/checkpoint_view.gd").new();compact.theme=load("res://localization/zh_hant_theme.tres");small.add_child(compact)

@@ -27,6 +27,7 @@ func _ready() -> void:
  visibility_changed.connect(func():
   if not visible:reset_confirmation()
  )
+ resized.connect(cancel_interrupted_input)
  hide();set_process(false)
 func show_record(record: Dictionary) -> void:
  reset_confirmation();error_message.text="";scroll.scroll_vertical=0
@@ -87,11 +88,14 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
  if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
-  if not is_instance_valid(fresh):return
-  reset_confirmation()
-  fresh.notification(Control.NOTIFICATION_SCROLL_BEGIN)
-  cancel_clear.notification(Control.NOTIFICATION_SCROLL_BEGIN)
-  if is_instance_valid(resume):resume.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+  cancel_interrupted_input()
+
+func cancel_interrupted_input() -> void:
+ if not is_instance_valid(fresh):return
+ reset_confirmation()
+ fresh.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+ cancel_clear.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+ if is_instance_valid(resume):resume.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 func scroll_state() -> Dictionary:
  var rect:=scroll.get_global_rect();var bar:=scroll.get_v_scroll_bar()

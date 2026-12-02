@@ -1,6 +1,7 @@
 {
   "source": "a64c7b78c160d1b94739687402dfaf2f963e783f",
   "run_id": 46824079747,
-  "status": "in_progress",
-  "url": "https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46824079747"
+  "status": "completed",
+  "url": "https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/46824079747",
+  "conclusion": "success"
 }

@@ -27,6 +27,7 @@ func _ready() -> void:
  visibility_changed.connect(func():
   if not visible:reset_confirmation()
  )
+ scroll.scroll_started.connect(cancel_interrupted_input)
  resized.connect(cancel_interrupted_input)
  hide();set_process(false)
 func show_record(record: Dictionary) -> void:

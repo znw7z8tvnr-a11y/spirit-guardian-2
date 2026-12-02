@@ -291,6 +291,8 @@ func resume_checkpoint() -> void:
  if not resume_pending:return
  var record:=checkpoint_store.load_checkpoint()
  if not record.ok:checkpoint_record=record;checkpoint_view.show_record(record);return
+ if checkpoint_record.get("ok",false) and record.digest!=checkpoint_record.digest:
+  checkpoint_record=record;checkpoint_view.show_updated_record(record);return
  restoring_checkpoint=true
  var ok:=checkpoint_store.apply(self,record.data)
  restoring_checkpoint=false

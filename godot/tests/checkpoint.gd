@@ -59,6 +59,17 @@ func run() -> void:
  var before_clear_prompt:=FileAccess.get_file_as_string(Store.PATH)
  game.buttons.CheckpointNew.pressed.emit();game.buttons.CheckpointNew.pressed.emit()
  check(game.resume_pending and game.checkpoint_view.fresh_armed and FileAccess.get_file_as_string(Store.PATH)==before_clear_prompt,"first clear tap and rapid second tap preserve checkpoint and pending resume")
+ var updated: Dictionary=saved.data.duplicate(true);updated.game.rest=2.25
+ check(storage.save_data(updated),"external update stores another validated intermission")
+ var updated_bytes:=FileAccess.get_file_as_string(Store.PATH)
+ game.buttons.CheckpointResume.pressed.emit()
+ check(game.resume_pending and game.combat_seconds==0 and game.checkpoint_record.data.game.rest==2.25,"changed digest refreshes the preview without applying the checkpoint")
+ check(game.checkpoint_view.error_message.text.contains("已更新") and not game.checkpoint_view.fresh_armed and not game.checkpoint_view.resume.disabled,"changed checkpoint visibly requests confirmation and cancels armed deletion")
+ check(FileAccess.get_file_as_string(Store.PATH)==updated_bytes,"preview refresh never overwrites changed storage")
+ check(storage.save_data(saved.data),"restore original valid checkpoint for another change before confirmation")
+ game.buttons.CheckpointResume.pressed.emit()
+ check(game.resume_pending and game.checkpoint_record.digest==storage.load_checkpoint().digest,"each further storage change requires another preview review")
+ before_clear_prompt=FileAccess.get_file_as_string(Store.PATH)
  var original_read_store=game.checkpoint_store;var read_store:=RefuseRead.new();game.checkpoint_store=read_store
  game.buttons.CheckpointResume.pressed.emit()
  check(game.resume_pending and game.checkpoint_view.visible and not game.checkpoint_view.resume.disabled,"temporary read denial leaves a retry action in the visible prompt")

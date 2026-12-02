@@ -38,6 +38,20 @@ async def main():
     await page.screenshot(path=str(REPORT/f'equipment-{args.label}-{orientation}.png'))
     backup=await page.evaluate("JSON.parse(localStorage.getItem('sg_chain_lab_run_v1.bak'))")
     backup_data=json.loads(backup['payload'])
+    await reload()
+    original_primary=await page.evaluate("localStorage.getItem('sg_chain_lab_run_v1')")
+    original_backup=await page.evaluate("localStorage.getItem('sg_chain_lab_run_v1.bak')")
+    assert json.loads(original_primary)['sha256']!=json.loads(original_backup)['sha256']
+    await page.evaluate("value=>localStorage.setItem('sg_chain_lab_run_v1',value)",original_backup)
+    await tap('CheckpointResume')
+    updated_preview=await state()
+    assert updated_preview['resume_pending'] and '已更新' in updated_preview['checkpoint_error'] and not updated_preview['checkpoint_resume_disabled']
+    assert await page.evaluate("localStorage.getItem('sg_chain_lab_run_v1')")==original_backup
+    await page.screenshot(path=str(REPORT/f'updated-preview-{args.label}-{orientation}.png'))
+    await tap('CheckpointResume')
+    updated_resume=await state()
+    assert not updated_resume['resume_pending'] and updated_resume['wave']==backup_data['game']['wave'] and updated_resume['slots']==backup_data['chain']['slots'] and updated_resume['reward_granted']==backup_data['rewards']['granted_count']
+    await page.evaluate("values=>{localStorage.setItem('sg_chain_lab_run_v1',values[0]);localStorage.setItem('sg_chain_lab_run_v1.bak',values[1]);}",[original_primary,original_backup])
     await page.evaluate("localStorage.setItem('sg_chain_lab_run_v1','{truncated')")
     await reload();assert (await state())['resume_pending'];await tap('CheckpointResume');recovered=await state()
     assert recovered['wave']==backup_data['game']['wave'] and recovered['slots']==backup_data['chain']['slots'] and recovered['reward_granted']==backup_data['rewards']['granted_count']
@@ -95,7 +109,7 @@ async def main():
     await page.add_init_script("(()=>{const original=Storage.prototype.getItem;Storage.prototype.getItem=function(k){if(k.startsWith('sg_chain_lab_run_v1'))throw new DOMException('blocked','SecurityError');return original.call(this,k);}})()")
     await reload();blocked=await state();assert not blocked['resume_pending'] and '無法保留續玩' in blocked['checkpoint_status']
     engine=[v for v in logs if 'SCRIPT ERROR' in v or v.startswith('ERROR:')];assert not errors and not engine,(errors,engine)
-    results[orientation]={'passed':['real wave-three autosave and near-immediate reload','spent refresh and exact offers survive page reload','health and growth preserved','earned gem and arranged graph survive second reload','no repeated award','first and rapid second clear taps preserve saved progress; later explicit confirm clears it','temporary read denial permits repeated retry and resumes after access returns','blocked deletion shows inline error, preserves save, allows resume and deliberate retry','explicit cancel preserves save and next clear tap only rearms','real five-second confirmation expiry preserves saved bytes and requires rearming','focus interruption cancels mature confirmation; first returning touch preserves saved bytes','corrupt primary recovers validated browser backup','quota and blocked storage fail visibly without claiming saved'],'saved':saved,'restored':restored,'second':second,'pageerrors':errors,'engine_errors':engine,'limits':'Chromium WebGL local storage; not iPad Safari hardware or sudden OS termination. Saves safe intermissions, not active combat.'}
+    results[orientation]={'passed':['real wave-three autosave and near-immediate reload','spent refresh and exact offers survive page reload','health and growth preserved','earned gem and arranged graph survive second reload','no repeated award','first and rapid second clear taps preserve saved progress; later explicit confirm clears it','externally changed valid checkpoint refreshes preview before deliberate resume','temporary read denial permits repeated retry and resumes after access returns','blocked deletion shows inline error, preserves save, allows resume and deliberate retry','explicit cancel preserves save and next clear tap only rearms','real five-second confirmation expiry preserves saved bytes and requires rearming','focus interruption cancels mature confirmation; first returning touch preserves saved bytes','corrupt primary recovers validated browser backup','quota and blocked storage fail visibly without claiming saved'],'saved':saved,'restored':restored,'second':second,'pageerrors':errors,'engine_errors':engine,'limits':'Chromium WebGL local storage; not iPad Safari hardware or sudden OS termination. Saves safe intermissions, not active combat.'}
     print(orientation,'CHECKPOINT PASS',flush=True);await context.close()
   finally:await browser.close();server.shutdown()
  (REPORT/f'browser-{args.label}.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))

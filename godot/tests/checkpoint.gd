@@ -127,6 +127,17 @@ func run() -> void:
  check(focus_prompt.fresh_armed and clear_requests.size()==2,"first clear tap after cancel only rearms")
  focus_prompt.reset_confirmation()
  focus_prompt.queue_free()
+ var small:=SubViewport.new();small.size=Vector2i(1280,720);root.add_child(small)
+ var compact=load("res://experiments/chain_lab/checkpoint_view.gd").new();compact.theme=load("res://localization/zh_hant_theme.tres");small.add_child(compact)
+ compact.show_record({"ok":true,"source":"backup","data":saved.data});compact.show_resume_error();await frames(5)
+ check(compact.cancel_clear.get_global_rect().end.y<=720 and compact.resume.get_global_rect().position.y>=0,"backup description plus error keeps all actions inside a 720-high themed viewport")
+ check(compact.scroll.get_v_scroll_bar().max_value>compact.scroll.get_v_scroll_bar().page,"long checkpoint description overflows only inside its scroll region")
+ compact.scroll.scroll_vertical=100;await frames()
+ check(compact.scroll.scroll_vertical>0 and compact.cancel_clear.get_global_rect().end.y<=720,"scrolling checkpoint text leaves action controls fixed and reachable")
+ compact.show_record({"ok":true,"data":saved.data});await frames()
+ check(compact.scroll.scroll_vertical==0,"new checkpoint preview starts its description at the top")
+ small.queue_free()
+
 
  check(not game.resume_pending and game.wave==3 and game.rewards.pending==1 and game.rewards.refreshes==0,"real continue button restores saved intermission and award queue")
  var pick:=0

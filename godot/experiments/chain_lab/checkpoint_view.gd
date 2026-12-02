@@ -3,6 +3,7 @@ signal resume_requested
 signal new_run_requested
 var heading: Label
 var detail: Label
+var scroll: ScrollContainer
 var error_message: Label
 var resume: Button
 var fresh: Button
@@ -17,7 +18,8 @@ func _ready() -> void:
  var bg:=StyleBoxFlat.new();bg.bg_color=Color("101a2c");bg.set_content_margin_all(24);add_theme_stylebox_override("panel",bg)
  var box:=VBoxContainer.new();box.add_theme_constant_override("separation",18);add_child(box)
  heading=Label.new();heading.add_theme_font_size_override("font_size",34);box.add_child(heading)
- detail=Label.new();detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.size_flags_vertical=Control.SIZE_EXPAND_FILL;box.add_child(detail)
+ scroll=ScrollContainer.new();scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL;scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED;box.add_child(scroll)
+ detail=Label.new();detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.size_flags_horizontal=Control.SIZE_EXPAND_FILL;scroll.add_child(detail)
  error_message=Label.new();error_message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;error_message.add_theme_color_override("font_color",Color("ffb5a6"));box.add_child(error_message)
  resume=Button.new();resume.text="繼續波間進度";resume.custom_minimum_size.y=72;box.add_child(resume);resume.pressed.connect(request_resume)
  fresh=Button.new();fresh.text="重新開局・清除波間進度";fresh.custom_minimum_size.y=72;box.add_child(fresh);fresh.pressed.connect(request_new_run)
@@ -27,7 +29,7 @@ func _ready() -> void:
  )
  hide();set_process(false)
 func show_record(record: Dictionary) -> void:
- reset_confirmation();error_message.text=""
+ reset_confirmation();error_message.text="";scroll.scroll_vertical=0
  var unavailable: bool=record.get("reason","")=="storage_unavailable"
  var missing: bool=not record.ok and record.get("reason","")=="missing" and record.has("exists") and not record.exists
  resume.disabled=not record.ok and not unavailable and not missing
@@ -90,3 +92,7 @@ func _notification(what: int) -> void:
   fresh.notification(Control.NOTIFICATION_SCROLL_BEGIN)
   cancel_clear.notification(Control.NOTIFICATION_SCROLL_BEGIN)
   if is_instance_valid(resume):resume.notification(Control.NOTIFICATION_SCROLL_BEGIN)
+
+func scroll_state() -> Dictionary:
+ var rect:=scroll.get_global_rect();var bar:=scroll.get_v_scroll_bar()
+ return {"position":scroll.scroll_vertical,"overflow":maxf(0,bar.max_value-bar.page),"rect":[rect.get_center().x,rect.get_center().y,rect.size.x,rect.size.y]}

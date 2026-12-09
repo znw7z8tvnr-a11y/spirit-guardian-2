@@ -4,6 +4,6 @@
 
 於儲存庫根目錄執行 python3 tools/test_r2_loader.py，可由本批網頁 ZIP 取出壓縮引擎測試，不需網路或瀏覽器。來源 gzip 因體積未另存一份；ZIP 是這項測試的真實固定資料。完整發布與驗收見 docs/r2-stream-loader/。
 
-## 尚未發布：載入失敗復原批次
+## 尚未發布的獨立批次
 
-目前預設 python3 tools/test_r2_loader.py 會驗證 LoadRecovery ZIP 的 16 項引擎載入與 10 項復原檢查；這批沒有更新 R2。若要重現原串流版，傳入 --web-zip dist/SpiritGuardian-Web-R2-StreamLoad-2026-12-09.zip，僅執行既有 16 項。詳細限制見 docs/r2-load-recovery/README.md。
+目前預設 python3 tools/test_r2_loader.py 驗證 RecoveryFocus ZIP：16 項載入＋19 項復原／焦點。這批與前批 LoadRecovery 都沒有更新 R2。舊批次請切換其 tag 後執行；原串流版仍可傳 --web-zip dist/SpiritGuardian-Web-R2-StreamLoad-2026-12-09.zip，僅執行既有 16 項。詳見 docs/r2-recovery-focus/README.md。

@@ -1,7 +1,7 @@
 """Test packaged R2 loader and optional failure recovery without a browser."""
 import argparse,json,pathlib,shutil,subprocess,tempfile,zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--web-zip',type=pathlib.Path,default=ROOT/'dist/SpiritGuardian-Web-R2-LoadRecovery-2026-12-09.zip');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--web-zip',type=pathlib.Path,default=ROOT/'dist/SpiritGuardian-Web-R2-RecoveryFocus-2026-12-09.zip');args=p.parse_args()
 with tempfile.TemporaryDirectory(prefix='sg-loader-') as tmp:
  root=pathlib.Path(tmp);code=ROOT/'web/r2-loader'
  for folder in ['source','tools','vendor','dist']:(root/folder).mkdir()

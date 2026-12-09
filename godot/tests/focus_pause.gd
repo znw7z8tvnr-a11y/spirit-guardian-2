@@ -1,4 +1,10 @@
 extends SceneTree
+class RootProbe extends Node:
+ var frames:=0
+ var steps:=0
+ func _process(_delta: float) -> void:frames+=1
+ func _physics_process(_delta: float) -> void:steps+=1
+
 var checks: Array=[]
 var failures: Array=[]
 func check(ok: bool,message: String) -> void:
@@ -29,5 +35,30 @@ func run() -> void:
  check(not game.user_paused and game.rewards.pending==1,"reward interruption neither adds a manual pause nor consumes an offer")
  game.rewards.pending=0;game.user_paused=true;controller.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
  check(game.user_paused,"existing manual pause stays paused")
+ game.user_paused=false
+ var roots: Array=[game.enemies,game.shots,game.fx,game.drops,game.guardians]
+ var probes: Array=[]
+ for actor_root in roots:
+  var probe:=RootProbe.new();actor_root.add_child(probe);probes.append(probe)
+ for blocked in ["user_paused","edit_open","growth_open","resume_pending","over","reward"]:
+  if blocked=="reward":game.rewards.pending=1
+  else:game.set(blocked,true)
+  game._process(0)
+  for i in 2:await physics_frame
+  var frozen_ticks: Array=probes.map(func(p):return [p.frames,p.steps])
+  for i in 3:await physics_frame
+  check(probes.map(func(p):return [p.frames,p.steps])==frozen_ticks and roots.all(func(n):return n.process_mode==Node.PROCESS_MODE_DISABLED),"all five actual actor subtrees stop process and physics in "+blocked)
+  if blocked=="reward":game.rewards.pending=0
+  else:game.set(blocked,false)
+  game._process(0)
+  for i in 3:await physics_frame
+  var advanced:=true
+  for i in probes.size():advanced=advanced and probes[i].frames>frozen_ticks[i][0] and probes[i].steps>frozen_ticks[i][1]
+  check(advanced and roots.all(func(n):return n.process_mode==Node.PROCESS_MODE_INHERIT),"all five actor subtrees resume process and physics after "+blocked)
+ game.user_paused=true;game.edit_open=true;game._process(0)
+ game.user_paused=false;game._process(0)
+ check(roots.all(func(n):return n.process_mode==Node.PROCESS_MODE_DISABLED),"closing one overlapping freeze reason never resumes actors while another remains")
+ game.edit_open=false;game._process(0)
+ check(roots.all(func(n):return n.process_mode==Node.PROCESS_MODE_INHERIT),"clearing the final freeze reason restores all actor roots")
  game.queue_free();await process_frame
  print("FOCUSPAUSE_RESULT "+JSON.stringify({"checks":checks,"failures":failures}));quit(0 if failures.is_empty() else 1)

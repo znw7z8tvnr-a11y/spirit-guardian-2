@@ -353,10 +353,14 @@ func _physics_process(delta: float) -> void:
   if rest<=0:
    if wave>=20:finish_run("victory");return
    wave+=1;boss_defeated=false;remaining=4+mini(wave,8);rest=5.0
+var actor_process_mode: int=-1
 func _process(delta: float) -> void:
  # Keep combat actors and projectile tweens frozen while the lab editor is open.
  var frozen: bool=over or resume_pending or user_paused or edit_open or growth_open or rewards.pending>0
- for node in [enemies,shots,fx,drops,guardians]:node.process_mode=Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+ var mode: int=Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+ if mode!=actor_process_mode:
+  for node in [enemies,shots,fx,drops,guardians]:node.process_mode=mode
+  actor_process_mode=mode
  var real_delta:=delta/maxf(Engine.time_scale,0.001)
  ui_clock-=real_delta
  if ui_clock<=0:ui_clock=0.2;refresh_status()

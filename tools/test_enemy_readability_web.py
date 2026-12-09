@@ -38,7 +38,7 @@ async def main():
       x,y,w,h=r['rect'];assert 0<=x and 0<=y and x+w<=s['viewport'][0]+.1 and y+h<=s['viewport'][1]+.1,r
       for q in m['rects'][i+1:]:
        a,b,c,d=q['rect'];assert x+w<=a or a+c<=x or y+h<=b or b+d<=y,(r,q)
-    validate(held);assert held['paused'] and len(held['enemy_units'])==40 and any(e['ranged_warning']>0 for e in held['enemy_units'])
+    validate(held);assert held['paused'] and len(held['enemy_units'])==40 and any(e['ranged_warning']>0 for e in held['enemy_units']), {'paused':held['paused'],'enemies':len(held['enemy_units']),'warnings':sum(e['ranged_warning']>0 for e in held['enemy_units']),'wave':held['wave'],'core':held['hp']}
     assert '靈彈 ×8' in held['enemy_warning'] and '0.0 秒' not in held['enemy_warning'],held['enemy_warning']
     clock=held['combat_seconds'];await page.wait_for_timeout(1000);frozen=await state();assert frozen['combat_seconds']==clock
     assert frozen['enemy_labels']['text_writes']==held['enemy_labels']['text_writes']

@@ -3,6 +3,7 @@ extends Control
 const LIMIT:=6
 const BOX:=Vector2(240,48)
 const GAP:=6.0
+const ROLE_NAMES={2:"護甲",3:"薩滿",4:"精英"}
 var labels: Array[Label]=[]
 var placed: Array=[]
 var refreshes:=0
@@ -64,8 +65,6 @@ func update_threats(actors: Array,safe: Rect2,urgent: Array) -> void:
   if int(groups_shown.get(group,0))>=(2 if not row.key.is_empty() else 1):continue
   var at: Vector2=e.get_global_transform_with_canvas().origin
   if not safe.has_point(at):continue
-  var role: String={2:"護甲",3:"薩滿",4:"精英"}.get(e.kind,"敵人")
-  var text: String=role+("｜%s %s 秒" % [row.key,seconds(row.left)] if not row.key.is_empty() else "")
   var found:=false
   for dy in [-80.0,-140.0,-200.0]:
    for dx in [0.0,-250.0,250.0]:
@@ -74,6 +73,8 @@ func update_threats(actors: Array,safe: Rect2,urgent: Array) -> void:
     point.x=clampf(point.x,safe.position.x,safe.end.x-BOX.x);point.y=clampf(point.y,safe.position.y,safe.end.y-BOX.y)
     var rect:=Rect2(point,BOX)
     if placed.any(func(p):return p.rect.grow(GAP).intersects(rect)):continue
+    var role: String=ROLE_NAMES.get(e.kind,"敵人")
+    var text: String=role+("｜%s %s 秒" % [row.key,seconds(row.left)] if not row.key.is_empty() else "")
     var l:=labels[placed.size()]
     if l.text!=text:l.text=text;text_writes+=1
     l.position=point;l.size=BOX;l.modulate=Color("ffe2a1") if not row.key.is_empty() else Color("b8cadf")

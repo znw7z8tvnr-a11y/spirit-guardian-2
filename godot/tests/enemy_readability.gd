@@ -40,7 +40,15 @@ func run() -> void:
   overlay.update_threats(actors,box,urgent)
   check(overlay.placed==original_placements and overlay.labels.map(func(l):return l.text)==original_texts,"shared snapshot preserves exact label rectangles, identity, anchors and text for "+str(box))
   check(overlay.labels.size()==6 and overlay.placed.size()<=6 and (overlay.placed.size()>0 if box.position==Vector2.ZERO else true),"bounded visible label pool for viewport "+str(box))
-  for i in overlay.placed.size():check(overlay.labels[i].get_rect()==overlay.placed[i].rect,"real Control rectangle matches collision placement")
+  for i in overlay.placed.size():
+   check(overlay.labels[i].get_rect()==overlay.placed[i].rect,"real Control rectangle matches collision placement")
+   var shown: Dictionary=overlay.placed[i];var actor: Node2D=actors.filter(func(e):return e.entity_id==shown.id)[0]
+   var legacy_role: String={2:"護甲",3:"薩滿",4:"精英"}.get(actor.kind,"敵人")
+   var legacy_text:=legacy_role
+   if not shown.key.is_empty():
+    var warning: Dictionary=urgent.filter(func(row):return row.id==shown.id and row.key==shown.key)[0]
+    legacy_text+="｜%s %s 秒" % [warning.key,View.seconds(warning.left)]
+   check(overlay.labels[i].text==legacy_text,"placed label preserves legacy role and exact countdown formatting")
   check(overlay.placed.filter(func(p):return p.key=="靈彈").size()<=2,"same attack shows at most two representative labels")
   var ids: Array=[]
   for row in overlay.placed:
@@ -82,6 +90,9 @@ func run() -> void:
  check(events.size()==stable_count and overlay.labels.all(func(l):return not l.visible),"too-small viewport hides every previously visible label exactly once")
  events.clear();overlay.update_actors(actors,Rect2(0,0,100,20))
  check(events.is_empty(),"repeated too-small viewport leaves labels hidden")
+ var offscreen_writes: int=overlay.text_writes
+ overlay.update_actors(actors,Rect2(-5000,-5000,1280,720))
+ check(overlay.placed.is_empty() and overlay.text_writes==offscreen_writes,"fully offscreen candidates leave the label pool and its text unchanged")
  check(actors.map(func(e):return [e.hp,e.ranged_warning,e.telegraph,e.haste])==timers,"presentation never mutates real HP, attack timers, support timers or movement status")
  var dying: Node2D=actors[2];check(View.threats(actors).any(func(row):return row.id==dying.entity_id),"dead-actor fixture starts with a real pending warning")
  dying.dead=true;var rows:=View.threats(actors);check(not rows.any(func(row):return row.id==dying.entity_id),"dead actor does not keep a warning")

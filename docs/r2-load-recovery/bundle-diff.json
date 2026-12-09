@@ -1,0 +1,12 @@
+{
+  "changed": [
+    "FILES.json",
+    "README.md",
+    "index.html"
+  ],
+  "added": [
+    "load-recovery.js"
+  ],
+  "engine_and_game_bytes_unchanged": true,
+  "online_updated": false
+}

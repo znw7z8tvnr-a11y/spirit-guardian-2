@@ -1,0 +1,13 @@
+{
+  "source": "4879cefce9f7c9b4403e45a9972749e46ac9d498",
+  "file": "SpiritGuardian-Godot-EnemyRedraw-2026-12-09.zip",
+  "bytes": 3847105,
+  "sha256": "7641953a9ee9cb3615df98860ec486bfa34e5f404015f79a5f701476b9abd412",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3"
+}

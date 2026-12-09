@@ -1,0 +1,14 @@
+{
+  "source": "5cce253fbb7272743e1a3665b947bbb18ebbd261",
+  "file": "SpiritGuardian-Godot-Playtest-R2-2026-12-09.zip",
+  "bytes": 3848148,
+  "sha256": "fbca76c7476a6644447c440fc3b883b7b1334ed4abfd6207ccb7dc145ccfd701",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": true,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3",
+  "playtest_url": "https://spirit-guardian-playtest-r2-20261209.trylook.chatgpt.site"
+}

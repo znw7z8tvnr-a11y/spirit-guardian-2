@@ -1,0 +1,54 @@
+{
+  "game_source": "5cce253fbb7272743e1a3665b947bbb18ebbd261",
+  "godot_tree": "32836b5a6a3c92a13c613a10489b219291b3c1b9",
+  "hosting_source": "81ea638e789f10ba3c71b4069539c81d88ae67f5",
+  "hosting_archive_sha256": "a9721fa43c3d5d2b8c1067801ab066afe5846e60f0c996b74d3168542ecd4295",
+  "hosting_archive_bytes": 29663169,
+  "deployment": {
+    "id": "appgdep_6b18f226b56c8191a0757293d39572e0",
+    "project_id": "appgprj_6b18ee9c124c81919380c58a24b5257b",
+    "title": "靈境守衛｜整合試玩版 R2",
+    "version_id": "appgprj_6b18ee9c124c81919380c58a24b5257b~appgver_c637953467188191abfef344d8b2d794",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://spirit-guardian-playtest-r2-20261209.trylook.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b18f226b56c8191a0757293d39572e0",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-09T06:16:25.005938+00:00"
+  },
+  "previous_failed_deployments": [
+    {
+      "id": "appgdep_6b18f0aa13948191912fd0bcf08f687a",
+      "project_id": "appgprj_6b18ee9c124c81919380c58a24b5257b",
+      "title": "靈境守衛｜整合試玩版 R2",
+      "version_id": "appgprj_6b18ee9c124c81919380c58a24b5257b~appgver_c737299fce408191804e7425948ae15f",
+      "type": "publish",
+      "status": "failed",
+      "url": null,
+      "has_mcp": false,
+      "screenshot_asset_pointer": null,
+      "provider_deployment_id": "release---6b18f0aa13948191912fd0bcf08f687a",
+      "failure_message": "Invalid manifest: file size of 37700666 exceeds 26214400 limit - check the request details and try again.",
+      "env_set_revision": 0,
+      "updated_at": "2026-12-09T06:10:03.606441+00:00"
+    }
+  ],
+  "native": {
+    "engine": "4.6.3",
+    "suites": 45,
+    "checks": 1656,
+    "failures": [],
+    "full_twenty_wave_suite": "passed"
+  },
+  "loader_checks": 7,
+  "new_hosted_browser_qa": false,
+  "ipad_tested": false,
+  "previous_sites_changed": false,
+  "audience": "owner-private",
+  "save_origin": "R2 has separate browser storage from R1",
+  "art_and_audio": "provisional",
+  "hosting_fix": "gzip WASM served as a small static asset; bundled fflate 0.8.2 restores the original runtime without DecompressionStream"
+}

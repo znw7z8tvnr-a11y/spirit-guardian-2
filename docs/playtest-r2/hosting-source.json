@@ -1,0 +1,14 @@
+{
+  "project_id": "appgprj_6b18ee9c124c81919380c58a24b5257b",
+  "hosting_commit": "81ea638e789f10ba3c71b4069539c81d88ae67f5",
+  "archive_sha256": "a9721fa43c3d5d2b8c1067801ab066afe5846e60f0c996b74d3168542ecd4295",
+  "archive_bytes": 29663169,
+  "audience": "owner-private",
+  "raw_wasm_in_source_git": false,
+  "source_wasm_gzip_bytes": 9382282,
+  "build_runtime_hash_verified": true,
+  "new_hosted_browser_qa": false,
+  "r1_unchanged": true,
+  "compressed_runtime_loader": true,
+  "largest_deployed_asset_bytes": 12826536
+}

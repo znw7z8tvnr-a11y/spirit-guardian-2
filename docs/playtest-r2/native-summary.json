@@ -1,0 +1,11 @@
+{
+  "game_source": "5cce253fbb7272743e1a3665b947bbb18ebbd261",
+  "godot": "4.6.3",
+  "suites": 45,
+  "checks": 1656,
+  "failures": 0,
+  "import": "passed",
+  "labparse": "passed",
+  "new_hosted_browser_qa": false,
+  "browser_qa_limit": "Sites managed image lacks cua_repl.js; per Sites skill, no replacement browser preview was started."
+}

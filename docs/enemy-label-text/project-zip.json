@@ -1,0 +1,13 @@
+{
+  "source": "d5a42c4685993072f44c1295428b9ff43ef6fc8e",
+  "file": "SpiritGuardian-Godot-EnemyLabelText-2026-12-09.zip",
+  "bytes": 3847386,
+  "sha256": "f6a792d6ff3b13b9ace88546f7aaf20cfad509e1714f3fe790506aed994d77eb",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3"
+}

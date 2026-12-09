@@ -1,0 +1,13 @@
+{
+  "source": "21ea3d40c32ed98dc5ad63a6c27264983364b94a",
+  "file": "SpiritGuardian-Godot-EnemySnapshot-2026-12-09.zip",
+  "bytes": 3846939,
+  "sha256": "45a4bb3bfc6aa2e09497289e807c9c5a30ac05a83c75f96ed164142f7dd830a4",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3"
+}

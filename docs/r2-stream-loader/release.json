@@ -1,0 +1,31 @@
+{
+  "game_source": "5cce253fbb7272743e1a3665b947bbb18ebbd261",
+  "game_payload_changed": false,
+  "previous_hosting_source": "81ea638e789f10ba3c71b4069539c81d88ae67f5",
+  "hosting_source": "4c3d8267baa86fc0d28c0cfe6661a87079d29d40",
+  "archive_sha256": "735cd2e1ca03ce1ebf6e7169e55a83716764ac6371f1b5fdcb767db404732a68",
+  "archive_bytes": 29663952,
+  "deployment": {
+    "id": "appgdep_6b18f5cf34308191b19c0c98a531460f",
+    "project_id": "appgprj_6b18ee9c124c81919380c58a24b5257b",
+    "title": "靈境守衛｜整合試玩版 R2",
+    "version_id": "appgprj_6b18ee9c124c81919380c58a24b5257b~appgver_49be19a85dd08191b966ae31e1c4a652",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://spirit-guardian-playtest-r2-20261209.trylook.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b18f226b56c8191a0757293d39572e0",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-09T06:31:55.724927+00:00"
+  },
+  "audience": "owner-private",
+  "loader_checks": 16,
+  "packaged_loader_checks": 16,
+  "native_game_tests_rerun": false,
+  "native_game_tests_reference": "docs/playtest-r2/native-summary.json",
+  "new_hosted_browser_qa": false,
+  "ipad_tested": false,
+  "performance_measured": false
+}

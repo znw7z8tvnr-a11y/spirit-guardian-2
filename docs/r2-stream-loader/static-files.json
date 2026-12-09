@@ -1,0 +1,58 @@
+{
+  "wasm-loader.js": {
+    "bytes": 3005,
+    "sha256": "899180d0a4f407cb01f86a4404055ce1e34085a39e32efa0c673fc8d5b43113b"
+  },
+  "fflate-LICENSE.txt": {
+    "bytes": 1069,
+    "sha256": "805f6cb28bb8b6d3a0badd83c93bccd9671fa01a3b4b92b7042b0743325ac243"
+  },
+  "index.png": {
+    "bytes": 21443,
+    "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+  },
+  "index.icon.png": {
+    "bytes": 5702,
+    "sha256": "08808dd5397e9a502cb3624944151f87a9705b5b66b5c365c5ca4c6ab51525f5"
+  },
+  "LICENSE-GODOT-CODE.md": {
+    "bytes": 3697,
+    "sha256": "25bc93a81f72681e43bd3530985d2525e3e8f46a2102e56d1fcc043c928cd58f"
+  },
+  "FONT-OFL.txt": {
+    "bytes": 4178,
+    "sha256": "aaa4d68d667c16a22e28f7f2724b61d24e8a3c047dc64a5ccdc1cae74c08941d"
+  },
+  "index.pck": {
+    "bytes": 12826536,
+    "sha256": "25302c357afcbf6f50e4629b352f8abd893a023d3fea6c097b846d5914b6aff2"
+  },
+  "index.audio.worklet.js": {
+    "bytes": 7298,
+    "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+  },
+  "index.wasm.gz": {
+    "bytes": 9382282,
+    "sha256": "9352825a316f4449b81d326706e78be95ed5a81c0e797f35879ef8b39bc505bd"
+  },
+  "index.js": {
+    "bytes": 315759,
+    "sha256": "e3f56ee40e6f84371053db06692cfac15e2c8659547b11c6b2dfa1996dabd981"
+  },
+  "index.audio.position.worklet.js": {
+    "bytes": 2973,
+    "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+  },
+  "index.apple-touch-icon.png": {
+    "bytes": 11952,
+    "sha256": "9b374ecbc8558f480421e646f38aaa8a69d5b1d65ff7b48d0735da214c46773a"
+  },
+  "index.html": {
+    "bytes": 5641,
+    "sha256": "f64ec7fa8f47aae3e369a30741f749be614a89aa24195141a669fd35311f5319"
+  },
+  "fflate-0.8.2.js": {
+    "bytes": 32665,
+    "sha256": "c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf"
+  }
+}

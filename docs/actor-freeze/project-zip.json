@@ -1,0 +1,13 @@
+{
+  "source": "8e6f645285f58e591c969c1291c8c83045b807f7",
+  "file": "SpiritGuardian-Godot-ActorFreeze-2026-12-09.zip",
+  "bytes": 3848078,
+  "sha256": "10865e94e95e3d74e3626d6ba5b8d147595c893d5845c3dd8fad8889de14ba88",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3"
+}

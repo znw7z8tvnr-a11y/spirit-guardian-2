@@ -52,15 +52,28 @@ func run() -> void:
  var writes: int=overlay.text_writes;overlay.update_actors(actors,Rect2(40,270,1200,260));check(overlay.text_writes==writes,"identical paused state does not rewrite label text")
  # Observe actual Control visibility events, rather than a synthetic work counter.
  overlay.update_actors(actors,Rect2(0,0,1280,720))
+ var draws: Array=[];overlay.draw.connect(func():draws.append(true))
+ await process_frame;await process_frame;draws.clear()
  var events: Array=[]
  for l in overlay.labels:l.visibility_changed.connect(func():events.append(true))
  var stable_rects: Array=overlay.placed.map(func(row):return row.rect)
  var stable_count: int=overlay.placed.size()
  for repeat_index in range(25):overlay.update_actors(actors,Rect2(0,0,1280,720))
  check(stable_count>0 and events.is_empty() and overlay.placed.map(func(row):return row.rect)==stable_rects,"25 identical refreshes preserve placements without hide/show events")
+ await process_frame;await process_frame
+ check(draws.is_empty(),"25 identical refreshes issue no actual CanvasItem draw events")
+ var moving: Node2D=actors.filter(func(e):return e.entity_id==overlay.placed[0].id)[0]
+ var before_move:=moving.position;moving.position+=Vector2(1,0)
+ overlay.update_actors(actors,Rect2(0,0,1280,720));await process_frame;await process_frame
+ check(not draws.is_empty(),"moving a real displayed enemy redraws its connector")
+ moving.position=before_move;overlay.update_actors(actors,Rect2(0,0,1280,720));await process_frame;await process_frame;draws.clear()
  overlay.update_actors([],Rect2(0,0,1280,720))
+ await process_frame;await process_frame
+ check(not draws.is_empty(),"removing the last connector issues a draw to clear it")
  check(events.size()==stable_count and overlay.labels.all(func(l):return not l.visible) and overlay.placed.is_empty(),"empty battle hides each formerly visible label once")
- events.clear();overlay.update_actors([],Rect2(0,0,1280,720))
+ events.clear();draws.clear();overlay.update_actors([],Rect2(0,0,1280,720))
+ await process_frame;await process_frame
+ check(draws.is_empty(),"repeated empty battle does not redraw cleared connectors")
  check(events.is_empty(),"repeated empty battle does not toggle labels")
  overlay.update_actors(actors,Rect2(0,0,1280,720))
  check(events.size()==stable_count and overlay.labels.filter(func(l):return l.visible).size()==stable_count,"warnings return using the existing label pool")

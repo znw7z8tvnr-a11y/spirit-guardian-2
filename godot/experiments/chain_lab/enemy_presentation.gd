@@ -50,11 +50,12 @@ func _ready() -> void:
 func update_actors(actors: Array,safe: Rect2) -> void:
  update_threats(actors,safe,threats(actors))
 func update_threats(actors: Array,safe: Rect2,urgent: Array) -> void:
+ var previous:=placed
  refreshes+=1;trials=0;scanned=actors.size();placed=[]
  var candidates:=candidates_for(actors,urgent)
  hidden_count=candidates.size()
  if safe.size.x<BOX.x or safe.size.y<BOX.y:
-  hide_unused(0);queue_redraw();return
+  hide_unused(0);redraw_if_changed(previous);return
  var groups_shown: Dictionary={}
  for row in candidates:
   if placed.size()>=LIMIT:break
@@ -80,7 +81,12 @@ func update_threats(actors: Array,safe: Rect2,urgent: Array) -> void:
     placed.append({"id":row.id,"key":row.key,"rect":rect,"anchor":at,"urgent":not row.key.is_empty()});groups_shown[group]=int(groups_shown.get(group,0))+1;hidden_count-=1;found=true;break
    if found:break
  hide_unused(placed.size())
- queue_redraw()
+ redraw_if_changed(previous)
+func redraw_if_changed(previous: Array) -> void:
+ if previous.size()!=placed.size():queue_redraw();return
+ for i in placed.size():
+  if previous[i].anchor!=placed[i].anchor or previous[i].rect!=placed[i].rect:
+   queue_redraw();return
 func hide_unused(first: int) -> void:
  for i in range(first,labels.size()):
   if labels[i].visible:labels[i].hide()

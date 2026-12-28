@@ -9,3 +9,5 @@ Godot 4.6.3 乾淨匯入及 Lab 解析通過。readability 118、enemytactics 41
 獨立分支與 Godot 專案 ZIP 保存，R2 Site 不更新。Godot tree 與 Web CI 的舊 R2 基準不同是預期現象；之後要求整合試玩時，應重新匯出並驗收，再更新其 ZIP／game tree／runtime 基準，不能只繞過基準核對。
 
 本批未重跑完整 20 波平衡，未提供概念圖或遊戲截圖。瀏覽器與 iPad Safari 實測未在本機執行；遠端工作結果另記。部分美術／音效仍為暫用。
+
+交付 ZIP：SpiritGuardian-Godot-EnemyWarningOrder-2026-12-28.zip（3,848,429 bytes），來源 4f10c59fc5eecf47ee692ec20cf4dd551bae9753。ZIP CRC、逐檔來源比對通過；解壓至全新目錄，以 Godot 4.6.3 重新匯入及啟動 600 frames 通過，沒有腳本錯誤。這是無視窗啟動驗證，不代表瀏覽器或實機驗收。GitHub Actions #104 已排隊，提交本報告時尚未完成。

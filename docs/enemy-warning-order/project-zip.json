@@ -1,0 +1,13 @@
+{
+  "source": "4f10c59fc5eecf47ee692ec20cf4dd551bae9753",
+  "file": "SpiritGuardian-Godot-EnemyWarningOrder-2026-12-28.zip",
+  "bytes": 3848429,
+  "sha256": "c33ffb6e004df4dbe633ff5fade6b5601f48006b165615c70285b27859d299a8",
+  "crc": "passed",
+  "source_comparison": "passed",
+  "entry": "res://experiments/chain_lab/main.tscn",
+  "online_updated": false,
+  "clean_import": "passed",
+  "startup_600_frames": "passed",
+  "godot": "4.6.3"
+}

@@ -1,0 +1,57 @@
+name: R2 loader batch validation
+on:
+  push:
+    branches: ['web/**', 'ci/**', 'godot/**']
+    paths:
+      - 'web/r2-loader/**'
+      - 'tools/test_r2_loader.py'
+      - 'tools/r2_loader_artifact.py'
+      - 'tools/test_r2_loader_artifact.py'
+      - 'dist/SpiritGuardian-Web-R2-*.zip'
+      - '.github/workflows/r2-loader.yml'
+  pull_request:
+    paths:
+      - 'web/r2-loader/**'
+      - 'tools/test_r2_loader.py'
+      - 'tools/r2_loader_artifact.py'
+      - 'tools/test_r2_loader_artifact.py'
+      - 'dist/SpiritGuardian-Web-R2-*.zip'
+      - '.github/workflows/r2-loader.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r2-loader-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /web/r2-loader/
+            /tools/test_r2_loader.py
+            /tools/r2_loader_artifact.py
+            /tools/test_r2_loader_artifact.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check manifest and refusal behavior
+        run: python3 tools/test_r2_loader_artifact.py
+      - name: Fetch one pinned ZIP and verify unchanged game baseline
+        run: python3 tools/r2_loader_artifact.py --materialize
+      - name: Run packaged loader and recovery checks
+        run: python3 tools/test_r2_loader.py --report qa/r2-loader.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r2-loader-results
+          path: qa/r2-loader.json
+          if-no-files-found: ignore

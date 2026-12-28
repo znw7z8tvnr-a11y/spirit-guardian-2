@@ -1,0 +1,11 @@
+{
+  "artifact_unit_tests": 13,
+  "loader_checks": 16,
+  "recovery_checks": 19,
+  "workflow_yaml": "parsed",
+  "local_sparse_materialization": "passed",
+  "game_tree": "32836b5a6a3c92a13c613a10489b219291b3c1b9",
+  "online_updated": false,
+  "browser_tested": false,
+  "game_code_changed": false
+}

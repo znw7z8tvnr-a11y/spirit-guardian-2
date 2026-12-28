@@ -1,0 +1,9 @@
+{
+  "artifact": "dist/SpiritGuardian-Web-R2-RecoveryFocus-2026-12-09.zip",
+  "sha256": "e8bbaa3c99c857fb34b60134de658db15cf01ba3c55e7c3e591b5a6ad91a7fcb",
+  "godot_tree": "32836b5a6a3c92a13c613a10489b219291b3c1b9",
+  "checks": {
+    "loader": 16,
+    "recovery": 19
+  }
+}

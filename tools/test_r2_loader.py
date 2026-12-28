@@ -1,8 +1,13 @@
 """Test packaged R2 loader and optional failure recovery without a browser."""
 import argparse,json,pathlib,shutil,subprocess,tempfile,zipfile
+from r2_loader_artifact import read_manifest,verify_artifact,verify_reports
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--web-zip',type=pathlib.Path,default=ROOT/'dist/SpiritGuardian-Web-R2-RecoveryFocus-2026-12-09.zip');args=p.parse_args()
-with tempfile.TemporaryDirectory(prefix='sg-loader-') as tmp:
+manifest=read_manifest(ROOT)
+p=argparse.ArgumentParser();p.add_argument('--web-zip',type=pathlib.Path);p.add_argument('--report',type=pathlib.Path);args=p.parse_args()
+pinned=args.web_zip is None
+if pinned:args.web_zip=ROOT/manifest['artifact'];verify_artifact(args.web_zip,manifest['sha256'])
+work=ROOT/'qa/r2-loader-tmp';work.mkdir(parents=True,exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='sg-loader-',dir=work) as tmp:
  root=pathlib.Path(tmp);code=ROOT/'web/r2-loader'
  for folder in ['source','tools','vendor','dist']:(root/folder).mkdir()
  for name in ['source/wasm-loader.js','tools/test_wasm_loader.cjs','vendor/fflate-0.8.2.js']:shutil.copy2(code/name,root/name)
@@ -21,4 +26,7 @@ with tempfile.TemporaryDirectory(prefix='sg-loader-') as tmp:
   if result.returncode:
    print(result.stdout,end='');print(result.stderr,end='');raise SystemExit(result.returncode)
   reports[label]=json.loads(result.stdout)
- print(json.dumps(reports,ensure_ascii=False))
+ if pinned:verify_reports(reports,manifest['checks'])
+ text=json.dumps(reports,ensure_ascii=False)
+ if args.report:args.report.parent.mkdir(parents=True,exist_ok=True);args.report.write_text(text+'\n')
+ print(text)

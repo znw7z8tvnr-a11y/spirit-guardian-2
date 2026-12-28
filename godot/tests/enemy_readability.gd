@@ -16,6 +16,22 @@ func run() -> void:
  await process_frame
  check(actors.size()==40 and actors.all(func(e):return e.get_child_count()==1),"forty real animated enemies have no per-enemy Label nodes")
  var timers: Array=actors.map(func(e):return [e.hp,e.ranged_warning,e.telegraph,e.haste])
+ # Reproduce nearly equal countdowns using three real shamans; restore their timers afterwards.
+ var shamans: Array=actors.filter(func(e):return e.kind==3).slice(0,3)
+ var saved_warnings: Array=shamans.map(func(e):return [e.ranged_warning,e.telegraph])
+ for i in shamans.size():shamans[i].ranged_warning=0.5+(2-i)*0.000004;shamans[i].telegraph=0
+ var soonest_ids: Array=[shamans[2].entity_id,shamans[1].entity_id,shamans[0].entity_id]
+ for order in [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]:
+  var shuffled: Array=order.map(func(i):return shamans[i])
+  check(View.threats(shuffled).map(func(row):return row.id)==soonest_ids,"nearly equal warning timers preserve earliest-first order for input "+str(order))
+ for actor in shamans:actor.ranged_warning=0.5
+ var tied_ids: Array=shamans.map(func(e):return e.entity_id)
+ for order in [[0,1,2],[2,1,0]]:
+  check(View.threats(order.map(func(i):return shamans[i])).map(func(row):return row.id)==tied_ids,"exact timer ties use stable entity IDs for input "+str(order))
+ shamans[0].telegraph=0.5
+ var dual_warning:=View.threats([shamans[0]])
+ check(dual_warning.size()==2 and dual_warning[0].key=="靈彈" and dual_warning[1].key!="靈彈","same-actor exact ties keep the ranged warning before its simultaneous tactic")
+ for i in shamans.size():shamans[i].ranged_warning=saved_warnings[i][0];shamans[i].telegraph=saved_warnings[i][1]
  var text:=View.summary(actors)
  check("靈彈 ×8" in text and "另 8 項蓄力" in text,"HUD accounts for both simultaneous attacks and support without losing fourth category")
  check(View.seconds(0.001)=="0.1" and View.seconds(0.71)=="0.8","active warning never formats as zero seconds")

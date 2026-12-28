@@ -18,7 +18,11 @@ static func threats(actors: Array) -> Array:
   if not is_instance_valid(e) or e.dead or not ("ranged_warning" in e):continue
   if e.ranged_warning>0:rows.append({"id":e.entity_id,"key":"靈彈","left":e.ranged_warning,"actor":e})
   if e.telegraph>0:rows.append({"id":e.entity_id,"key":str(e.tactic_name).trim_suffix("蓄力"),"left":e.telegraph,"actor":e})
- rows.sort_custom(func(a,b):return a.left<b.left if not is_equal_approx(a.left,b.left) else a.id<b.id)
+ rows.sort_custom(func(a,b):
+  if a.left!=b.left:return a.left<b.left
+  if a.id!=b.id:return a.id<b.id
+  return a.key=="靈彈" and b.key!="靈彈"
+ )
  return rows
 static func summary(actors: Array) -> String:
  return summary_threats(threats(actors))

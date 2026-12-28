@@ -1,0 +1,11 @@
+{
+  "godot": "4.6.3",
+  "native_suites": 6,
+  "native_checks": 257,
+  "selection_rule_checks": 31,
+  "new_order_cases": 9,
+  "before_failures": 6,
+  "gameplay_damage_or_timing_changed": false,
+  "online_updated": false,
+  "local_browser_tested": false
+}

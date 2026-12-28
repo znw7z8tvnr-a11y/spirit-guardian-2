@@ -1,0 +1,14 @@
+{
+  "artifact_unit_tests": 21,
+  "loader_checks": 16,
+  "recovery_checks": 19,
+  "runtime_baseline_files": [
+    "index.js",
+    "index.wasm.gz",
+    "index.pck"
+  ],
+  "online_updated": false,
+  "game_code_changed": false,
+  "web_zip_changed": false,
+  "browser_tested": false
+}

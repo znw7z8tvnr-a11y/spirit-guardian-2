@@ -5,5 +5,10 @@
   "checks": {
     "loader": 16,
     "recovery": 19
+  },
+  "runtime_sha256": {
+    "index.js": "e3f56ee40e6f84371053db06692cfac15e2c8659547b11c6b2dfa1996dabd981",
+    "index.wasm.gz": "9352825a316f4449b81d326706e78be95ed5a81c0e797f35879ef8b39bc505bd",
+    "index.pck": "25302c357afcbf6f50e4629b352f8abd893a023d3fea6c097b846d5914b6aff2"
   }
 }

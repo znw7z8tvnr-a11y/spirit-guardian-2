@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 manifest=read_manifest(ROOT)
 p=argparse.ArgumentParser();p.add_argument('--web-zip',type=pathlib.Path);p.add_argument('--report',type=pathlib.Path);args=p.parse_args()
 pinned=args.web_zip is None
-if pinned:args.web_zip=ROOT/manifest['artifact'];verify_artifact(args.web_zip,manifest['sha256'])
+if pinned:args.web_zip=ROOT/manifest['artifact'];verify_artifact(args.web_zip,manifest['sha256'],manifest['runtime_sha256'])
 work=ROOT/'qa/r2-loader-tmp';work.mkdir(parents=True,exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='sg-loader-',dir=work) as tmp:
  root=pathlib.Path(tmp);code=ROOT/'web/r2-loader'

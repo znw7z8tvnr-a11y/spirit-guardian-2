@@ -1,0 +1,12 @@
+{
+  "source": "aef47c54022c6968606057840358f4ffcd545a4b",
+  "run_id": 52203076831,
+  "job_id": 161429157809,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/znw7z8tvnr-a11y/spirit-guardian-2/actions/runs/52203076831",
+  "jobs": [
+    "loader"
+  ],
+  "artifact_uploaded": true
+}

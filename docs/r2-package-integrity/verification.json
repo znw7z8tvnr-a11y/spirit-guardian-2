@@ -10,5 +10,8 @@
   "online_updated": false,
   "game_code_changed": false,
   "web_zip_changed": false,
-  "browser_tested": false
+  "browser_tested": false,
+  "remote_ci_status": "completed",
+  "remote_ci_conclusion": "success",
+  "remote_ci_run_id": 52203726132
 }

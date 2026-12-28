@@ -9,3 +9,5 @@
 實際既有 RecoveryFocus ZIP 通過新增核對，再完成 16 項載入＋19 項復原／焦點檢查。DOM test double 與 Node WebAssembly 測試不等於瀏覽器或 iPad Safari 驗收，本批未做新實機測試，也未重跑 20 波。遠端 CI 結果另記，不把本機結果當遠端成功。
 
 重現：python3 tools/test_r2_loader_artifact.py；python3 tools/r2_loader_artifact.py；python3 tools/test_r2_loader.py --report qa/r2-package-loader.json。
+
+遠端驗收：GitHub Actions 52203726132（來源 af3af1d）已 completed／success；21 項封裝／流程檢查、指定 ZIP 補檔與基準核對、35 項封裝載入器檢查及報告上傳全部成功。連結見 ci.json。
